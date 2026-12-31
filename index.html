@@ -2524,7 +2524,7 @@
       const opponents = g.players.filter(p => p.id !== me.id);
       if (!isMyTurn) app.discardMode = false;
       const bannerClass = app.discardMode ? 'discard-turn' : (isMyTurn ? 'my-turn' : 'other-turn');
-      const bannerText = app.discardMode ? t('discardTurn') : (isMyTurn ? t('yourTurn') : t('otherTurn', curPlayer ? curPlayer.name : ''));
+      const bannerText = g.winner ? t('gameOverTitle') : app.discardMode ? t('discardTurn') : (isMyTurn ? t('yourTurn') : t('otherTurn', curPlayer ? curPlayer.name : ''));
 
       const bullets = (hp, max) => '●'.repeat(Math.max(0, hp)) + '○'.repeat(Math.max(0, max - hp));
 
