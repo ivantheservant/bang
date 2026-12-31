@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>荒野槍手對決 · Western Showdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #F6F0E4;
+      --surface: #FFFFFF;
+      --surface-warm: #FDFBF7;
+      --ink: #1C1917;
+      --ink-sub: #44403C;
+      --muted: #57534E;
+      --border: #D6C7B2;
+      --border-strong: #A89478;
+      --gold: #B45309;
+      --gold-dark: #78350F;
+      --gold-soft: #FEF3C7;
+      --red: #B91C1C;
+      --red-soft: #FEE2E2;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --purple: #6D28D9;
+      --purple-soft: #EDE9FE;
+
+      /* Senior-friendly large font scale (Default: Large) */
+      --fs-xs: 15px;
+      --fs-sm: 17px;
+      --fs-base: 19px;
+      --fs-lg: 22px;
+      --fs-xl: 26px;
+      --fs-2xl: 32px;
+      --btn-h: 54px;
+      --radius: 16px;
+    }
+
+    body.font-xl {
+      --fs-xs: 17px;
+      --fs-sm: 19px;
+      --fs-base: 22px;
+      --fs-lg: 25px;
+      --fs-xl: 29px;
+      --fs-2xl: 35px;
+      --btn-h: 60px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #E8DFCE;
+      color: var(--ink);
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: var(--fs-base);
+      line-height: 1.5;
+      min-height: 100dvh;
+    }
+
+    /* Portrait Mobile Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 36px rgba(28, 25, 23, 0.14);
+    }
+
+    /* Top Sticky Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #292524;
+      color: #FAFAF9;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .top-title {
+      font-weight: 800;
+      font-size: var(--fs-sm);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: #44403C;
+      color: #FFFFFF;
+      border: 1.5px solid #78716C;
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-height: 40px;
+      min-width: 40px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: var(--gold);
+      border-color: #F59E0B;
+    }
+
+    /* Main Content */
+    .main-view {
+      flex: 1;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.05);
+    }
+
+    .hero-box {
+      text-align: center;
+      padding: 22px 16px 20px;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+      border: 2px solid #D97706;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 3px solid var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: var(--fs-2xl);
+      line-height: 1.2;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: var(--fs-xl);
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: var(--fs-lg);
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 10px;
+      color: var(--ink-sub);
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: var(--btn-h);
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: var(--btn-h);
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: transform 0.1s, opacity 0.15s, background 0.15s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #FFFFFF;
+      border-color: var(--gold-dark);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #FFFFFF;
+      border-color: #14532D;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #FFFFFF;
+      border-color: #7F1D1D;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: #1E3A8A;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: var(--fs-sm);
+      width: auto;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Count Picker Pills */
+    .count-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .count-pill {
+      min-height: 50px;
+      border-radius: 12px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--fs-base);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .count-pill.selected {
+      background: var(--gold);
+      color: #FFFFFF;
+      border-color: var(--gold-dark);
+    }
+
+    /* Room Code Display */
+    .room-code-box {
+      background: #292524;
+      color: #FDE68A;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .room-code-val {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      line-height: 1.2;
+      margin: 4px 0;
+    }
+
+    .lobby-player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-warm);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: var(--fs-base);
+    }
+
+    /* In-Game Banners & Strips */
+    .turn-banner {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: var(--fs-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 2px solid transparent;
+    }
+
+    .turn-banner.my-turn {
+      background: var(--green-soft);
+      color: #14532D;
+      border-color: var(--green);
+    }
+
+    .turn-banner.other-turn {
+      background: #FEF3C7;
+      color: #78350F;
+      border-color: #D97706;
+    }
+
+    .turn-banner.discard-turn {
+      background: var(--red-soft);
+      color: #7F1D1D;
+      border-color: var(--red);
+    }
+
+    /* My Identity Panel */
+    .me-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .me-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: var(--fs-sm);
+      font-weight: 800;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .role-sheriff { background: #FEF3C7; color: #78350F; border-color: #D97706; }
+    .role-deputy { background: #DBEAFE; color: #1E3A8A; border-color: #2563EB; }
+    .role-outlaw { background: #FEE2E2; color: #7F1D1D; border-color: #DC2626; }
+    .role-renegade { background: #EDE9FE; color: #4C1D95; border-color: #7C3AED; }
+    .role-hidden { background: #E7E5E4; color: #292524; border-color: #78716C; }
+
+    .hp-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: var(--fs-lg);
+      font-weight: 900;
+      color: var(--red);
+    }
+
+    .ability-text {
+      font-size: var(--fs-sm);
+      color: var(--ink-sub);
+      background: var(--surface-warm);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .equip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .equip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      background: var(--blue-soft);
+      color: #1E3A8A;
+      border: 1.5px solid #93C5FD;
+    }
+
+    .equip-chip.weapon {
+      background: #FEF3C7;
+      color: #78350F;
+      border-color: #F59E0B;
+    }
+
+    /* Opponents List */
+    .opponents-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opp-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .opp-card.active-turn {
+      border-color: #D97706;
+      background: #FFFBEB;
+    }
+
+    .opp-card.dead {
+      opacity: 0.62;
+      background: #F5F5F4;
+      border-style: dashed;
+    }
+
+    .opp-card.targetable {
+      border: 3px solid var(--red);
+      background: #FFF5F5;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.18);
+    }
+
+    .opp-card.targetable:active {
+      transform: scale(0.985);
+    }
+
+    .opp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .opp-name {
+      font-weight: 900;
+      font-size: var(--fs-base);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .dist-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      background: #E7E5E4;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .dist-badge.in-range {
+      background: var(--green-soft);
+      color: #14532D;
+      border: 1.5px solid var(--green);
+    }
+
+    .opp-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--fs-sm);
+      color: var(--ink-sub);
+      flex-wrap: wrap;
+    }
+
+    .target-cta {
+      margin-top: 10px;
+      background: var(--red);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: var(--fs-base);
+    }
+
+    /* Action Log Strip */
+    .log-strip {
+      background: #292524;
+      color: #F5F5F4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: var(--fs-sm);
+    }
+
+    .log-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: #FDE68A;
+      font-weight: 800;
+      font-size: var(--fs-xs);
+    }
+
+    .log-line {
+      margin: 4px 0;
+      line-height: 1.45;
+    }
+
+    /* Hand Area */
+    .hand-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .hand-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    body.font-xl .hand-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .game-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--border-strong);
+      border-top-width: 7px;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 118px;
+      transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .game-card:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .game-card:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .game-card.cat-attack { border-top-color: var(--red); }
+    .game-card.cat-defense { border-top-color: var(--blue); }
+    .game-card.cat-heal { border-top-color: var(--green); }
+    .game-card.cat-special { border-top-color: var(--purple); }
+    .game-card.cat-equip { border-top-color: var(--gold); }
+
+    .game-card.selected {
+      border-color: var(--red);
+      background: #FFF5F5;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.25);
+    }
+
+    .card-name {
+      font-weight: 900;
+      font-size: var(--fs-base);
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      font-size: var(--fs-xs);
+      color: var(--ink-sub);
+      line-height: 1.38;
+    }
+
+    .card-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(246, 240, 228, 0.96);
+      backdrop-filter: blur(6px);
+      border-top: 2px solid var(--border);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(28, 25, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-box.urgent {
+      border-color: var(--red);
+      border-width: 4px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #1C1917;
+      color: #FDE68A;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: var(--fs-sm);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .divider {
+      height: 1.5px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .info-note {
+      background: var(--gold-soft);
+      border: 1.5px solid #F59E0B;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: var(--fs-sm);
+      color: #78350F;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-title" id="topTitle">★ 荒野槍手對決</div>
+      <div class="top-controls">
+        <button type="button" class="icon-btn" id="btnLang" aria-label="Switch Language">EN</button>
+        <button type="button" class="icon-btn" id="btnFont" aria-label="Toggle Font Size">特大</button>
+        <button type="button" class="icon-btn active" id="btnSound" aria-label="Toggle Sound">🔊</button>
+        <button type="button" class="icon-btn" id="btnRules" aria-label="Rules">?</button>
+      </div>
+    </header>
+
+    <main class="main-view" id="mainView"></main>
+    <div class="bottom-dock hidden" id="bottomDock"></div>
+  </div>
+
+  <!-- Dynamic Modal Container -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toastEl"></div>
+
+  <script>
+    'use strict';
+
+    // ==================== BILINGUAL DICTIONARY (TC / EN) ====================
+    const I18N = {
+      tc: {
+        appTitle: '荒野槍手對決',
+        appSub: '西部隱藏身份卡牌遊戲 · 手機直向大字版（支援 4–7 人與 Discord 語音開房）',
+        langBtn: 'EN',
+        fontNormal: '特大',
+        fontXL: '大字',
+        yourName: '你的暱稱',
+        namePlaceholder: '例如：阿明',
+        onlineTitle: '線上開房（與朋友 Discord 語音玩）',
+        createRoom: '建立線上房間（做房主）',
+        joinRoomLabel: '輸入 4 位數房號加入',
+        joinPlaceholder: '例如：K7P2',
+        joinRoom: '加入朋友房間',
+        soloTitle: '單機即時試玩（與電腦對戰）',
+        soloDesc: '立刻體驗手機直向大字介面與 5–7 人陣營推理，毋須等待朋友。',
+        playersUnit: '人',
+        startSolo: '開始單機對戰',
+        recommended: '推薦',
+        lobbyTitle: '線上房間等候室',
+        roomCodeLabel: '房間號碼（告訴 Discord 朋友）',
+        copyLink: '複製邀請連結',
+        copyCode: '複製房號',
+        copied: '已複製到剪貼簿！',
+        leaveRoom: '離開房間',
+        hostTag: '房主',
+        youTag: '你',
+        botTag: '電腦',
+        waitingHost: '等待房主開始遊戲…',
+        fillBots: '用電腦補滿至 5 人並開始',
+        startOnline: '開始遊戲',
+        needPlayers: '至少需要 4 人（或按下方用電腦補滿至 5 人）',
+        connecting: '正在連接 P2P 伺服器…',
+        connFailed: '連線失敗，請檢查房號或改試單機模式。',
+        hostLeft: '房主已離線，房間已結束。',
+        // Roles
+        role_sheriff: '警長 Sheriff',
+        role_deputy: '副警長 Deputy',
+        role_outlaw: '歹徒 Outlaw',
+        role_renegade: '叛徒 Renegade',
+        role_unknown: '身份未知',
+        goal_sheriff: '目標：消滅所有歹徒與叛徒',
+        goal_deputy: '目標：保護警長，消滅所有歹徒與叛徒',
+        goal_outlaw: '目標：擊倒警長即可獲勝',
+        goal_renegade: '目標：成為全場最後一名生還者（警長須最後倒下）',
+        tapHideRole: '點擊隱藏身份',
+        tapShowRole: '點擊查看身份',
+        roleHiddenText: '身份已隱藏（點擊查看）',
+        // Turn & HUD
+        yourTurn: '輪到你出牌！',
+        discardTurn: '請棄牌至血量上限',
+        otherTurn: (name) => `輪到 ${name} 行動…`,
+        deckLeft: (n) => `牌庫 ${n}`,
+        handCount: (n) => `手牌 ${n} 張`,
+        distLabel: (d) => `距離 ${d}`,
+        inRange: '射程內',
+        weaponRange: (r) => `射程 ${r}`,
+        colt45: '左輪 (射程1)',
+        tapToTarget: '點此指定目標',
+        cancelTarget: '取消選擇此牌',
+        selectTargetPrompt: (card) => `請點擊上方紅框玩家，對其打出「${card}」`,
+        yourHand: '你的手牌',
+        endTurn: '結束回合',
+        endTurnDiscard: (n) => `需先棄掉 ${n} 張牌`,
+        clickCardToDiscard: (n) => `回合結束前，請點擊手牌棄掉 ${n} 張（不可超過血量）`,
+        latestLog: '最新戰況',
+        viewAllLog: '全部紀錄',
+        fullLogTitle: '完整戰況紀錄',
+        close: '關閉',
+        backHome: '返回主頁',
+        playAgain: '再玩一局',
+        deadBanner: '你已出局（可繼續觀戰與 Discord 語音討論）',
+        // Reactions
+        reactBangTitle: '有人向你開槍！',
+        reactGatlingTitle: '全場加特林掃射！',
+        reactIndiansTitle: '印第安突襲！',
+        reactDuelTitle: '決鬥挑戰！',
+        reactDyingTitle: '瀕臨出局！要喝啤酒自救嗎？',
+        reactDescBang: (src) => `${src} 向你打出射擊！請選擇應對方式：`,
+        reactDescIndians: (src) => `${src} 發動印第安突襲！必須打出一張「砰！」否則扣 1 血。`,
+        reactDescDuel: (src) => `${src} 與你決鬥！請打出一張「砰！」反擊，否則扣 1 血。`,
+        reactDescDying: () => `你的血量已歸零！若現在喝下「啤酒」即可回復 1 血逃過一劫。`,
+        btnPlayMissed: (n) => `打出「閃避！」（手牌 ${n} 張）`,
+        btnPlayBangAsMissed: (n) => `用「砰！」當作閃避（災星簡技能，剩 ${n} 張）`,
+        btnUseBarrel: '發動酒桶判定（翻出紅心即閃避）',
+        btnPlayBangCounter: (n) => `打出「砰！」抵擋（剩 ${n} 張）`,
+        btnDrinkBeer: (n) => `喝「啤酒」自救（剩 ${n} 張）`,
+        btnTakeDamage: (hp) => `承受 1 點傷害（剩餘 ${Math.max(0, hp - 1)} 血）`,
+        btnAcceptDeath: '無法自救，確認出局',
+        // Game Over
+        gameOverTitle: '牌局結束！',
+        win_law: '警長與副警長陣營獲勝！',
+        win_outlaw: '歹徒陣營獲勝！',
+        win_renegade: '叛徒獨自稱霸，獲得勝利！',
+        roleRevealTitle: '全場身份揭曉',
+        // Rules Modal
+        rulesTitle: '簡易規則與大字說明',
+        rulesHtml: `
+          <h3>1. 陣營與勝利條件</h3>
+          <p><strong>★ 警長（全場公開，多 1 點血）＆ 副警長：</strong>消滅所有歹徒與叛徒。</p>
+          <p><strong>☠ 歹徒：</strong>只要警長倒下即刻獲勝（就算自己先出局，只要警長死了也算贏）。</p>
+          <p><strong>🦊 叛徒：</strong>必須成為全場最後一個活下來的人（不能讓警長太早死）。</p>
+          <div class="divider"></div>
+          <h3>2. 回合三步驟</h3>
+          <p>① 輪到你時，系統會<strong>自動抽 2 張牌</strong>。</p>
+          <p>② 自由出牌：每回合通常只能打 <strong>1 張「砰！」</strong>，其餘功能牌與裝備不限張數。點選攻擊牌後，系統會自動標出射程內的合法目標。</p>
+          <p>③ 按「結束回合」：手牌不可多於目前血量，多出的牌點選棄掉即可。</p>
+          <div class="divider"></div>
+          <h3>3. 重要獎懲</h3>
+          <p>• 擊倒歹徒的人，立刻<strong>獎勵抽 3 張牌</strong>。</p>
+          <p>• 警長若誤殺副警長，須<strong>棄光所有手牌與裝備</strong>。</p>
+          <p>• 場上只剩 2 人時，「啤酒」無法回血。</p>
+        `,
+        // Log messages
+        logGameStart: (n) => `牌局開始（${n} 人局）！警長已公開身份。`,
+        logDraw: (p, n) => `${p} 抽了 ${n} 張牌。`,
+        logBangHit: (a, b) => `${a} 射中了 ${b}（-1 血）！`,
+        logBangMiss: (a, b) => `${a} 射向 ${b}，但被閃避了！`,
+        logBarrelOk: (p, suit) => `${p} 發動酒桶翻出 ${suit}，成功閃避！`,
+        logBarrelFail: (p, suit) => `${p} 發動酒桶翻出 ${suit}，閃避失敗。`,
+        logBeer: (p) => `${p} 喝了啤酒，回復 1 點血量。`,
+        logBeerSave: (p) => `${p} 瀕死喝下啤酒，成功保住一命！`,
+        logSaloon: (p) => `${p} 開啟酒館，全場生還者各回 1 血！`,
+        logDrawCard: (p, card, n) => `${p} 打出「${card}」，抽了 ${n} 張牌。`,
+        logEquip: (p, card) => `${p} 裝備了「${card}」。`,
+        logSteal: (a, b, card) => `${a} 用驚慌從 ${b} 手中搶走了 1 張牌！`,
+        logDiscardOpp: (a, b) => `${a} 用凱特巴魯棄掉了 ${b} 的 1 張牌！`,
+        logAoeStart: (p, card) => `${p} 打出了全場牌「${card}」！`,
+        logAoeHit: (p, card) => `${p} 無法抵擋「${card}」，扣 1 血！`,
+        logAoeBlock: (p, card) => `${p} 成功抵擋了「${card}」。`,
+        logDuelStart: (a, b) => `${a} 向 ${b} 發起決鬥！`,
+        logDuelLose: (p) => `${p} 在決鬥中無牌可出，扣 1 血！`,
+        logEliminated: (p, role) => `💀 ${p} 出局！其身份為「${role}」。`,
+        logOutlawBounty: (p) => `💰 ${p} 擊倒歹徒，獲得 3 張賞金手牌！`,
+        logDeputyPenalty: (p) => `⚠️ 警長誤殺副警長！${p} 必須棄光所有手牌與裝備！`,
+        logAbilityDraw: (p, char) => `✨ ${p}（${char}）發動技能抽了 1 張牌。`,
+        logVulture: (p, victim) => `🦅 ${p}（禿鷹山姆）收走了 ${victim} 的所有卡牌！`,
+        errMaxBang: '每回合只能打 1 張「砰！」（除非裝備連發左輪或為比利小子）',
+        errFullHp: '你的血量已滿，毋須喝啤酒。',
+        errBeer2P: '場上只剩 2 人時，啤酒無效！',
+        errNoTarget: '目前沒有在射程內的合法目標！',
+        errDupEquip: '你已裝備了同一張藍色裝備卡。',
+        botNames: ['牛仔阿強', '神槍瑪麗', '酒保老陳', '快手阿文', '鏢客佩佩', '獨眼阿龍']
+      },
+      en: {
+        appTitle: 'Western Showdown',
+        appSub: 'Hidden-Role Wild West Card Game · Portrait Big-Font Edition (4–7 Players + Discord)',
+        langBtn: '繁體',
+        fontNormal: 'A++',
+        fontXL: 'A+',
+        yourName: 'Your Nickname',
+        namePlaceholder: 'e.g. Alex',
+        onlineTitle: 'Online Room (Play over Discord Voice)',
+        createRoom: 'Create Online Room (Host)',
+        joinRoomLabel: 'Enter 4-Letter Room Code',
+        joinPlaceholder: 'e.g. K7P2',
+        joinRoom: 'Join Friend’s Room',
+        soloTitle: 'Instant Solo Mode (vs AI Bots)',
+        soloDesc: 'Test the portrait big-font UI and 5–7 player hidden roles immediately.',
+        playersUnit: 'P',
+        startSolo: 'Start Solo Match',
+        recommended: 'Best',
+        lobbyTitle: 'Online Room Lobby',
+        roomCodeLabel: 'Room Code (Share on Discord)',
+        copyLink: 'Copy Invite Link',
+        copyCode: 'Copy Code',
+        copied: 'Copied to clipboard!',
+        leaveRoom: 'Leave Room',
+        hostTag: 'Host',
+        youTag: 'You',
+        botTag: 'AI Bot',
+        waitingHost: 'Waiting for Host to start…',
+        fillBots: 'Fill to 5 Players with Bots & Start',
+        startOnline: 'Start Match',
+        needPlayers: 'Need at least 4 players (or fill to 5 with AI bots below)',
+        connecting: 'Connecting to P2P broker…',
+        connFailed: 'Connection failed. Check the room code or try Solo Mode.',
+        hostLeft: 'Host disconnected. Room closed.',
+        role_sheriff: 'Sheriff',
+        role_deputy: 'Deputy',
+        role_outlaw: 'Outlaw',
+        role_renegade: 'Renegade',
+        role_unknown: 'Hidden Role',
+        goal_sheriff: 'Goal: Eliminate all Outlaws & the Renegade',
+        goal_deputy: 'Goal: Protect the Sheriff and eliminate Outlaws & Renegade',
+        goal_outlaw: 'Goal: Eliminate the Sheriff to win',
+        goal_renegade: 'Goal: Be the last player alive (Sheriff must die last)',
+        tapHideRole: 'Tap to hide role',
+        tapShowRole: 'Tap to reveal role',
+        roleHiddenText: 'Role Hidden (Tap to Peek)',
+        yourTurn: 'Your Turn!',
+        discardTurn: 'Discard Down to HP Limit',
+        otherTurn: (name) => `${name}'s Turn…`,
+        deckLeft: (n) => `Deck ${n}`,
+        handCount: (n) => `${n} Cards`,
+        distLabel: (d) => `Dist ${d}`,
+        inRange: 'In Range',
+        weaponRange: (r) => `Range ${r}`,
+        colt45: 'Colt .45 (R1)',
+        tapToTarget: 'Tap to Target',
+        cancelTarget: 'Cancel Card Selection',
+        selectTargetPrompt: (card) => `Tap a highlighted player above to play "${card}"`,
+        yourHand: 'Your Hand',
+        endTurn: 'End Turn',
+        endTurnDiscard: (n) => `Discard ${n} More Card(s)`,
+        clickCardToDiscard: (n) => `Tap ${n} card(s) to discard down to your HP limit`,
+        latestLog: 'Latest Action',
+        viewAllLog: 'Full Log',
+        fullLogTitle: 'Complete Action Log',
+        close: 'Close',
+        backHome: 'Back to Home',
+        playAgain: 'Play Again',
+        deadBanner: 'You are eliminated (keep watching & chatting on Discord!)',
+        reactBangTitle: 'Incoming Shot!',
+        reactGatlingTitle: 'Gatling Gun Barrage!',
+        reactIndiansTitle: 'Indians Attack!',
+        reactDuelTitle: 'Duel Challenge!',
+        reactDyingTitle: 'Last Breath! Drink Beer?',
+        reactDescBang: (src) => `${src} shot at you! Choose your reaction:`,
+        reactDescIndians: (src) => `${src} played Indians! Discard a Bang! or lose 1 HP.`,
+        reactDescDuel: (src) => `${src} challenged you to a Duel! Discard a Bang! or lose 1 HP.`,
+        reactDescDying: () => `Your HP hit 0! Drink a Beer right now to survive with 1 HP.`,
+        btnPlayMissed: (n) => `Play "Missed!" (${n} left)`,
+        btnPlayBangAsMissed: (n) => `Use "Bang!" as Missed (Janet's Skill, ${n} left)`,
+        btnUseBarrel: 'Use Barrel (Flip Hearts to Dodge)',
+        btnPlayBangCounter: (n) => `Discard "Bang!" to Defend (${n} left)`,
+        btnDrinkBeer: (n) => `Drink "Beer" to Survive (${n} left)`,
+        btnTakeDamage: (hp) => `Take 1 Damage (${Math.max(0, hp - 1)} HP left)`,
+        btnAcceptDeath: 'Accept Elimination',
+        gameOverTitle: 'Match Over!',
+        win_law: 'Sheriff & Deputies Win!',
+        win_outlaw: 'Outlaws Win!',
+        win_renegade: 'Renegade Wins Alone!',
+        roleRevealTitle: 'Final Role Reveal',
+        rulesTitle: 'Quick Rules & Reference',
+        rulesHtml: `
+          <h3>1. Hidden Roles & Victory</h3>
+          <p><strong>★ Sheriff (Public, +1 HP) & Deputy:</strong> Eliminate all Outlaws and the Renegade.</p>
+          <p><strong>☠ Outlaws:</strong> Kill the Sheriff to win immediately.</p>
+          <p><strong>🦊 Renegade:</strong> Be the last player standing (Sheriff must be last to fall).</p>
+          <div class="divider"></div>
+          <h3>2. Turn Flow</h3>
+          <p>① Auto-draw <strong>2 cards</strong> at the start of your turn.</p>
+          <p>② Play cards: limit <strong>1 Bang! per turn</strong> (unless Volcanic or Willy the Kid). Tap an attack card to highlight valid in-range targets.</p>
+          <p>③ End Turn: discard excess cards until Hand ≤ Current HP.</p>
+          <div class="divider"></div>
+          <h3>3. Rewards & Penalties</h3>
+          <p>• Eliminating an Outlaw rewards <strong>+3 cards</strong>.</p>
+          <p>• If the Sheriff eliminates a Deputy, the Sheriff discards all hand & equipped cards.</p>
+          <p>• Beer has no effect when only 2 players remain.</p>
+        `,
+        logGameStart: (n) => `Match started (${n} players)! The Sheriff is revealed.`,
+        logDraw: (p, n) => `${p} drew ${n} card(s).`,
+        logBangHit: (a, b) => `${a} hit ${b} for 1 damage!`,
+        logBangMiss: (a, b) => `${a} shot at ${b}, but it was dodged!`,
+        logBarrelOk: (p, suit) => `${p}'s Barrel flipped ${suit} — dodged!`,
+        logBarrelFail: (p, suit) => `${p}'s Barrel flipped ${suit} — missed.`,
+        logBeer: (p) => `${p} drank Beer (+1 HP).`,
+        logBeerSave: (p) => `${p} drank Beer at 0 HP and survived!`,
+        logSaloon: (p) => `${p} played Saloon — everyone heals +1 HP!`,
+        logDrawCard: (p, card, n) => `${p} played ${card} and drew ${n} cards.`,
+        logEquip: (p, card) => `${p} equipped ${card}.`,
+        logSteal: (a, b) => `${a} used Panic! to steal a card from ${b}!`,
+        logDiscardOpp: (a, b) => `${a} used Cat Balou to discard a card from ${b}!`,
+        logAoeStart: (p, card) => `${p} unleashed ${card} on everyone!`,
+        logAoeHit: (p, card) => `${p} couldn't block ${card} (-1 HP)!`,
+        logAoeBlock: (p, card) => `${p} blocked ${card}.`,
+        logDuelStart: (a, b) => `${a} challenged ${b} to a Duel!`,
+        logDuelLose: (p) => `${p} lost the Duel (-1 HP)!`,
+        logEliminated: (p, role) => `💀 ${p} was eliminated! Role: ${role}.`,
+        logOutlawBounty: (p) => `💰 ${p} claimed a 3-card bounty for eliminating an Outlaw!`,
+        logDeputyPenalty: (p) => `⚠️ Sheriff killed a Deputy! ${p} loses all cards!`,
+        logAbilityDraw: (p, char) => `✨ ${p} (${char}) drew 1 card via ability.`,
+        logVulture: (p, victim) => `🦅 ${p} (Vulture Sam) claimed all of ${victim}'s cards!`,
+        errMaxBang: 'Only 1 Bang! per turn (unless Volcanic or Willy the Kid).',
+        errFullHp: 'You are already at full HP.',
+        errBeer2P: 'Beer has no effect with only 2 players left!',
+        errNoTarget: 'No valid targets in range!',
+        errDupEquip: 'You already have that equipment in play.',
+        botNames: ['Billy', 'Annie', 'Doc', 'Wyatt', 'Calamity', 'Jesse']
+      }
+    };
+
+    // ==================== CHARACTERS & CARDS DATA ====================
+    const CHARACTERS = [
+      { id: 'willy', hp: 4, tc: '比利小子', en: 'Willy the Kid', descTc: '每回合可打出任意張「砰！」', descEn: 'Play unlimited Bang! cards per turn' },
+      { id: 'janet', hp: 4, tc: '災星簡', en: 'Calamity Janet', descTc: '「砰！」與「閃避！」可互相通用', descEn: 'Use Bang! as Missed! and vice versa' },
+      { id: 'paul', hp: 3, tc: '保羅', en: 'Paul Regret', descTc: '自帶野馬：別人看你距離 +1', descEn: 'Built-in Mustang: others see you at +1 distance' },
+      { id: 'rose', hp: 4, tc: '蘿絲', en: 'Rose Doolan', descTc: '自帶瞄準鏡：你看別人距離 -1', descEn: 'Built-in Scope: you see others at -1 distance' },
+      { id: 'bart', hp: 4, tc: '巴特', en: 'Bart Cassidy', descTc: '每失去 1 點血量，立刻抽 1 張牌', descEn: 'Draw 1 card whenever you lose 1 HP' },
+      { id: 'suzy', hp: 4, tc: '蘇西', en: 'Suzy Lafayette', descTc: '手牌清空時，立刻抽 1 張牌', descEn: 'Draw 1 card whenever your hand becomes empty' },
+      { id: 'jourdonnais', hp: 4, tc: '朱爾丹', en: 'Jourdonnais', descTc: '自帶酒桶：被射擊時可翻牌判定紅心閃避', descEn: 'Built-in Barrel: flip for Hearts to dodge shots' },
+      { id: 'vulture', hp: 4, tc: '禿鷹山姆', en: 'Vulture Sam', descTc: '有玩家出局時，拿走其全部手牌與裝備', descEn: 'Take all cards of any eliminated player' }
+    ];
+
+    const CARD_TYPES = {
+      bang: { id: 'bang', cat: 'attack', count: 24, target: 'range', tc: '砰！Bang!', en: 'Bang!', descTc: '攻擊射程內 1 名玩家，扣 1 血', descEn: 'Shoot 1 player in range (-1 HP)' },
+      missed: { id: 'missed', cat: 'defense', count: 12, target: 'none', tc: '閃避！Missed!', en: 'Missed!', descTc: '被射擊時自動跳出使用，抵消傷害', descEn: 'Cancel an incoming Bang! or Gatling' },
+      beer: { id: 'beer', cat: 'heal', count: 6, target: 'self', tc: '啤酒 Beer', en: 'Beer', descTc: '回復 1 點血量（剩 2 人時無效）', descEn: 'Heal +1 HP (no effect with 2 left)' },
+      saloon: { id: 'saloon', cat: 'heal', count: 2, target: 'self', tc: '酒館 Saloon', en: 'Saloon', descTc: '全場所有生還者各回復 1 點血量', descEn: 'All living players heal +1 HP' },
+      stagecoach: { id: 'stagecoach', cat: 'special', count: 3, target: 'self', tc: '驛馬車', en: 'Stagecoach', descTc: '立刻從牌庫抽 2 張牌', descEn: 'Draw 2 cards from deck' },
+      wellsfargo: { id: 'wellsfargo', cat: 'special', count: 2, target: 'self', tc: '運鈔車', en: 'Wells Fargo', descTc: '立刻從牌庫抽 3 張牌', descEn: 'Draw 3 cards from deck' },
+      panic: { id: 'panic', cat: 'special', count: 4, target: 'dist1', tc: '驚慌！Panic!', en: 'Panic!', descTc: '從距離 1 的玩家搶走 1 張牌', descEn: 'Steal 1 card from a player at dist 1' },
+      catbalou: { id: 'catbalou', cat: 'special', count: 4, target: 'any', tc: '凱特巴魯', en: 'Cat Balou', descTc: '棄掉任意距離玩家 1 張牌', descEn: 'Force any player to discard 1 card' },
+      duel: { id: 'duel', cat: 'attack', count: 3, target: 'any', tc: '決鬥 Duel', en: 'Duel', descTc: '與任意玩家輪流棄「砰！」，敗者扣 1 血', descEn: 'Alternate discarding Bang! or lose 1 HP' },
+      indians: { id: 'indians', cat: 'attack', count: 2, target: 'aoe', tc: '印第安突襲', en: 'Indians!', descTc: '其他所有玩家棄「砰！」或扣 1 血', descEn: 'All others discard Bang! or lose 1 HP' },
+      gatling: { id: 'gatling', cat: 'attack', count: 2, target: 'aoe', tc: '加特林機槍', en: 'Gatling', descTc: '向其他所有玩家各射 1 槍', descEn: 'Shoot all other players at once' },
+      barrel: { id: 'barrel', cat: 'equip', count: 2, target: 'equip', tc: '酒桶 Barrel', en: 'Barrel', descTc: '裝備：被射擊時翻牌紅心即閃避', descEn: 'Equip: flip Hearts to dodge shots' },
+      mustang: { id: 'mustang', cat: 'equip', count: 2, target: 'equip', tc: '野馬 Mustang', en: 'Mustang', descTc: '裝備：其他人看你的距離 +1', descEn: 'Equip: others see you at +1 distance' },
+      scope: { id: 'scope', cat: 'equip', count: 2, target: 'equip', tc: '瞄準鏡 Scope', en: 'Scope', descTc: '裝備：你看其他人的距離 -1', descEn: 'Equip: you see others at -1 distance' },
+      volcanic: { id: 'volcanic', cat: 'equip', count: 2, target: 'weapon', range: 1, tc: '連發左輪 (射程1)', en: 'Volcanic (R1)', descTc: '武器：每回合可打無限張「砰！」', descEn: 'Weapon R1: unlimited Bang! per turn' },
+      schofield: { id: 'schofield', cat: 'equip', count: 2, target: 'weapon', range: 2, tc: '斯科菲爾德 (射程2)', en: 'Schofield (R2)', descTc: '武器：攻擊射程提升至 2', descEn: 'Weapon: increases range to 2' },
+      winchester: { id: 'winchester', cat: 'equip', count: 1, target: 'weapon', range: 4, tc: '溫徹斯特 (射程4)', en: 'Winchester (R4)', descTc: '武器：攻擊射程提升至 4', descEn: 'Weapon: increases range to 4' }
+    };
+
+    const ROLE_DISTRIBUTIONS = {
+      4: ['sheriff', 'outlaw', 'outlaw', 'renegade'],
+      5: ['sheriff', 'deputy', 'outlaw', 'outlaw', 'renegade'],
+      6: ['sheriff', 'deputy', 'outlaw', 'outlaw', 'outlaw', 'renegade'],
+      7: ['sheriff', 'deputy', 'deputy', 'outlaw', 'outlaw', 'outlaw', 'renegade']
+    };
+
+    // ==================== AUDIO SYNTH (WEB AUDIO API) ====================
+    const SFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      play(type) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (type === 'bang') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.16);
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          } else if (type === 'miss') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(720, now);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.12);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === 'heal' || type === 'card') {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(type === 'heal' ? 520 : 380, now);
+            osc.frequency.exponentialRampToValueAtTime(type === 'heal' ? 780 : 480, now + 0.11);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } else if (type === 'alert') {
+            [520, 680].forEach((freq, i) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + i * 0.12);
+              gain.gain.setValueAtTime(0.18, now + i * 0.12);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.11);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + i * 0.12);
+              osc.stop(now + i * 0.12 + 0.12);
+            });
+          }
+        } catch (e) {}
+      }
+    };
+
+    // ==================== APP & MULTIPLAYER STATE ====================
+    const app = {
+      lang: 'tc',
+      fontXL: false,
+      screen: 'home', // 'home' | 'lobby' | 'game'
+      mode: 'solo', // 'solo' | 'host' | 'client'
+      playerName: '',
+      soloCount: 5,
+      myPlayerId: 'p0',
+      roleHidden: false,
+      selectedCardUid: null,
+      discardMode: false,
+
+      // Online PeerJS state
+      peer: null,
+      roomCode: '',
+      hostConn: null,
+      clientConns: {}, // peerId -> DataConnection
+      lobbyPlayers: [], // [{ id, name, isHost, isBot }]
+      statusMsg: '',
+
+      // Game State (Authoritative on Solo/Host, View on Client)
+      game: null,
+      botTimer: null
+    };
+
+    function t(key, ...args) {
+      const val = I18N[app.lang][key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    function cardLabel(cardId) {
+      const c = CARD_TYPES[cardId];
+      return c ? (app.lang === 'tc' ? c.tc : c.en) : cardId;
+    }
+
+    function cardDesc(cardId) {
+      const c = CARD_TYPES[cardId];
+      return c ? (app.lang === 'tc' ? c.descTc : c.descEn) : '';
+    }
+
+    function charName(charId) {
+      const ch = CHARACTERS.find(c => c.id === charId);
+      return ch ? (app.lang === 'tc' ? ch.tc : ch.en) : '';
+    }
+
+    function charDesc(charId) {
+      const ch = CHARACTERS.find(c => c.id === charId);
+      return ch ? (app.lang === 'tc' ? ch.descTc : ch.descEn) : '';
+    }
+
+    function roleLabel(role) {
+      return t('role_' + role);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(t('copied'))).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(t('copied')); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ==================== GAME ENGINE (AUTHORITATIVE) ====================
+    let cardUidSeq = 1;
+    function buildDeck() {
+      const suits = ['♥', '♦', '♠', '♣'];
+      const deck = [];
+      Object.values(CARD_TYPES).forEach(ct => {
+        for (let i = 0; i < ct.count; i++) {
+          deck.push({
+            uid: 'c' + (cardUidSeq++),
+            id: ct.id,
+            suit: suits[i % 4]
+          });
+        }
+      });
+      return shuffle(deck);
+    }
+
+    function pushLog(g, key, params = {}) {
+      g.logs.unshift({ key, params });
+      if (g.logs.length > 40) g.logs.pop();
+    }
+
+    function formatLog(entry) {
+      const p = entry.params || {};
+      const k = entry.key;
+      if (k === 'logGameStart') return t('logGameStart', p.n);
+      if (k === 'logDraw') return t('logDraw', p.p, p.n);
+      if (k === 'logBangHit') return t('logBangHit', p.a, p.b);
+      if (k === 'logBangMiss') return t('logBangMiss', p.a, p.b);
+      if (k === 'logBarrelOk') return t('logBarrelOk', p.p, p.suit);
+      if (k === 'logBarrelFail') return t('logBarrelFail', p.p, p.suit);
+      if (k === 'logBeer') return t('logBeer', p.p);
+      if (k === 'logBeerSave') return t('logBeerSave', p.p);
+      if (k === 'logSaloon') return t('logSaloon', p.p);
+      if (k === 'logDrawCard') return t('logDrawCard', p.p, cardLabel(p.card), p.n);
+      if (k === 'logEquip') return t('logEquip', p.p, cardLabel(p.card));
+      if (k === 'logSteal') return t('logSteal', p.a, p.b);
+      if (k === 'logDiscardOpp') return t('logDiscardOpp', p.a, p.b);
+      if (k === 'logAoeStart') return t('logAoeStart', p.p, cardLabel(p.card));
+      if (k === 'logAoeHit') return t('logAoeHit', p.p, cardLabel(p.card));
+      if (k === 'logAoeBlock') return t('logAoeBlock', p.p, cardLabel(p.card));
+      if (k === 'logDuelStart') return t('logDuelStart', p.a, p.b);
+      if (k === 'logDuelLose') return t('logDuelLose', p.p);
+      if (k === 'logEliminated') return t('logEliminated', p.p, roleLabel(p.role));
+      if (k === 'logOutlawBounty') return t('logOutlawBounty', p.p);
+      if (k === 'logDeputyPenalty') return t('logDeputyPenalty', p.p);
+      if (k === 'logAbilityDraw') return t('logAbilityDraw', p.p, charName(p.char));
+      if (k === 'logVulture') return t('logVulture', p.p, p.victim);
+      return '';
+    }
+
+    function drawFromDeck(g, count) {
+      const drawn = [];
+      for (let i = 0; i < count; i++) {
+        if (g.deck.length === 0) {
+          if (g.discard.length === 0) break;
+          g.deck = shuffle(g.discard);
+          g.discard = [];
+        }
+        drawn.push(g.deck.pop());
+      }
+      return drawn;
+    }
+
+    function flipTopCard(g) {
+      const cards = drawFromDeck(g, 1);
+      if (!cards.length) return { suit: '♠' };
+      g.discard.push(cards[0]);
+      return cards[0];
+    }
+
+    function livingPlayers(g) {
+      return g.players.filter(p => p.alive);
+    }
+
+    function getDistance(g, fromId, toId) {
+      if (fromId === toId) return 0;
+      const alive = livingPlayers(g);
+      const i1 = alive.findIndex(p => p.id === fromId);
+      const i2 = alive.findIndex(p => p.id === toId);
+      if (i1 === -1 || i2 === -1) return 99;
+      const diff = Math.abs(i1 - i2);
+      let dist = Math.min(diff, alive.length - diff);
+      const attacker = alive[i1];
+      const target = alive[i2];
+      if (target.charId === 'paul') dist += 1;
+      if (target.equip.some(c => c.id === 'mustang')) dist += 1;
+      if (attacker.charId === 'rose') dist -= 1;
+      if (attacker.equip.some(c => c.id === 'scope')) dist -= 1;
+      return Math.max(1, dist);
+    }
+
+    function getWeaponRange(player) {
+      return player.weapon ? (CARD_TYPES[player.weapon.id].range || 1) : 1;
+    }
+
+    function canPlayUnlimitedBang(player) {
+      return player.charId === 'willy' || (player.weapon && player.weapon.id === 'volcanic');
+    }
+
+    function checkSuzy(g, player) {
+      if (player.alive && player.charId === 'suzy' && player.hand.length === 0) {
+        const cards = drawFromDeck(g, 1);
+        player.hand.push(...cards);
+        pushLog(g, 'logAbilityDraw', { p: player.name, char: player.charId });
+      }
+    }
+
+    function startNewMatch(playerSpecs) {
+      clearTimeout(app.botTimer);
+      const count = playerSpecs.length;
+      const roles = shuffle(ROLE_DISTRIBUTIONS[count] || ROLE_DISTRIBUTIONS[5]);
+      const chars = shuffle(CHARACTERS).slice(0, count);
+      const deck = buildDeck();
+
+      const players = playerSpecs.map((spec, idx) => {
+        const role = roles[idx];
+        const ch = chars[idx];
+        const maxHp = ch.hp + (role === 'sheriff' ? 1 : 0);
+        return {
+          id: spec.id,
+          name: spec.name,
+          isBot: !!spec.isBot,
+          role,
+          charId: ch.id,
+          hp: maxHp,
+          maxHp,
+          alive: true,
+          hand: [],
+          equip: [],
+          weapon: null
+        };
+      });
+
+      const sheriffIdx = players.findIndex(p => p.role === 'sheriff');
+      const g = {
+        deck,
+        discard: [],
+        players,
+        turnIdx: sheriffIdx,
+        bangsUsed: 0,
+        pending: null, // { type: 'bang'|'gatling'|'indians'|'duel'|'dying', sourceId, targetId, barrelTried, queue: [], cardId }
+        winner: null, // 'law' | 'outlaw' | 'renegade'
+        logs: []
+      };
+
+      // Deal starting hand = maxHp
+      players.forEach(p => {
+        p.hand = drawFromDeck(g, p.maxHp);
+      });
+
+      pushLog(g, 'logGameStart', { n: count });
+      app.game = g;
+      app.screen = 'game';
+      app.selectedCardUid = null;
+      app.discardMode = false;
+      app.roleHidden = false;
+
+      beginTurn(g);
+      syncAndRender();
+    }
+
+    function beginTurn(g) {
+      if (g.winner) return;
+      const cur = g.players[g.turnIdx];
+      if (!cur || !cur.alive) {
+        advanceTurn(g);
+        return;
+      }
+      g.bangsUsed = 0;
+      const drawn = drawFromDeck(g, 2);
+      cur.hand.push(...drawn);
+      pushLog(g, 'logDraw', { p: cur.name, n: drawn.length });
+    }
+
+    function advanceTurn(g) {
+      if (g.winner) return;
+      const total = g.players.length;
+      for (let step = 1; step <= total; step++) {
+        const nextIdx = (g.turnIdx + step) % total;
+        if (g.players[nextIdx].alive) {
+          g.turnIdx = nextIdx;
+          beginTurn(g);
+          return;
+        }
+      }
+    }
+
+    function checkWinCondition(g) {
+      const alive = livingPlayers(g);
+      const sheriff = g.players.find(p => p.role === 'sheriff');
+      if (!sheriff.alive) {
+        if (alive.length === 1 && alive[0].role === 'renegade') {
+          g.winner = 'renegade';
+        } else {
+          g.winner = 'outlaw';
+        }
+        g.pending = null;
+        return true;
+      }
+      const badAlive = alive.some(p => p.role === 'outlaw' || p.role === 'renegade');
+      if (!badAlive) {
+        g.winner = 'law';
+        g.pending = null;
+        return true;
+      }
+      return false;
+    }
+
+    function applyDamage(g, target, sourceId, afterCallback) {
+      target.hp -= 1;
+      if (target.hp > 0) {
+        if (target.charId === 'bart') {
+          target.hand.push(...drawFromDeck(g, 1));
+          pushLog(g, 'logAbilityDraw', { p: target.name, char: 'bart' });
+        }
+        if (afterCallback) afterCallback();
+        return;
+      }
+
+      // Check dying Beer save (only if > 2 living players)
+      const hasBeer = target.hand.some(c => c.id === 'beer');
+      if (hasBeer && livingPlayers(g).length > 2) {
+        g.pending = {
+          type: 'dying',
+          sourceId,
+          targetId: target.id,
+          resumeQueue: g.pending && g.pending.queue ? g.pending.queue : [],
+          resumeType: g.pending && g.pending.type ? g.pending.type : null,
+          resumeSource: g.pending && g.pending.sourceId ? g.pending.sourceId : null
+        };
+        return;
+      }
+
+      finalizeElimination(g, target, sourceId);
+      if (!g.winner && afterCallback) afterCallback();
+    }
+
+    function finalizeElimination(g, victim, killerId) {
+      victim.alive = false;
+      victim.hp = 0;
+      pushLog(g, 'logEliminated', { p: victim.name, role: victim.role });
+
+      // Vulture Sam check
+      const vulture = g.players.find(p => p.alive && p.charId === 'vulture' && p.id !== victim.id);
+      const loot = [...victim.hand, ...victim.equip, ...(victim.weapon ? [victim.weapon] : [])];
+      victim.hand = [];
+      victim.equip = [];
+      victim.weapon = null;
+
+      if (vulture && loot.length > 0) {
+        vulture.hand.push(...loot);
+        pushLog(g, 'logVulture', { p: vulture.name, victim: victim.name });
+      } else {
+        g.discard.push(...loot);
+      }
+
+      if (checkWinCondition(g)) return;
+
+      const killer = g.players.find(p => p.id === killerId);
+      if (killer && killer.alive) {
+        if (victim.role === 'outlaw') {
+          killer.hand.push(...drawFromDeck(g, 3));
+          pushLog(g, 'logOutlawBounty', { p: killer.name });
+        } else if (victim.role === 'deputy' && killer.role === 'sheriff') {
+          g.discard.push(...killer.hand, ...killer.equip, ...(killer.weapon ? [killer.weapon] : []));
+          killer.hand = [];
+          killer.equip = [];
+          killer.weapon = null;
+          pushLog(g, 'logDeputyPenalty', { p: killer.name });
+        }
+      }
+    }
+
+    function continueQueueOrClear(g) {
+      const pend = g.pending;
+      if (!pend) return;
+      if (pend.queue && pend.queue.length > 0) {
+        const nextId = pend.queue.shift();
+        const nextP = g.players.find(p => p.id === nextId);
+        if (nextP && nextP.alive) {
+          g.pending = {
+            type: pend.type,
+            sourceId: pend.sourceId,
+            targetId: nextId,
+            barrelTried: false,
+            queue: pend.queue
+          };
+          return;
+        }
+        g.pending = { ...pend, queue: pend.queue };
+        continueQueueOrClear(g);
+        return;
+      }
+      g.pending = null;
+    }
+
+    function handlePlayCard(g, playerId, cardUid, targetId) {
+      if (g.winner || g.pending) return { ok: false };
+      const cur = g.players[g.turnIdx];
+      if (!cur || cur.id !== playerId) return { ok: false };
+      const cIdx = cur.hand.findIndex(c => c.uid === cardUid);
+      if (cIdx === -1) return { ok: false };
+      const card = cur.hand[cIdx];
+      const spec = CARD_TYPES[card.id];
+
+      // Validation
+      if (card.id === 'bang' || (card.id === 'missed' && cur.charId === 'janet')) {
+        if (card.id === 'missed' && cur.charId !== 'janet') return { ok: false };
+        if (g.bangsUsed >= 1 && !canPlayUnlimitedBang(cur)) {
+          return { ok: false, err: t('errMaxBang') };
+        }
+        const target = g.players.find(p => p.id === targetId && p.alive);
+        if (!target || getDistance(g, cur.id, target.id) > getWeaponRange(cur)) {
+          return { ok: false, err: t('errNoTarget') };
+        }
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        g.bangsUsed += 1;
+        checkSuzy(g, cur);
+        SFX.play('bang');
+        g.pending = { type: 'bang', sourceId: cur.id, targetId: target.id, barrelTried: false, queue: [] };
+        return { ok: true };
+      }
+
+      if (card.id === 'beer') {
+        if (livingPlayers(g).length <= 2) return { ok: false, err: t('errBeer2P') };
+        if (cur.hp >= cur.maxHp) return { ok: false, err: t('errFullHp') };
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        cur.hp += 1;
+        pushLog(g, 'logBeer', { p: cur.name });
+        checkSuzy(g, cur);
+        SFX.play('heal');
+        return { ok: true };
+      }
+
+      if (card.id === 'saloon') {
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        livingPlayers(g).forEach(p => { if (p.hp < p.maxHp) p.hp += 1; });
+        pushLog(g, 'logSaloon', { p: cur.name });
+        checkSuzy(g, cur);
+        SFX.play('heal');
+        return { ok: true };
+      }
+
+      if (card.id === 'stagecoach' || card.id === 'wellsfargo') {
+        const n = card.id === 'stagecoach' ? 2 : 3;
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        cur.hand.push(...drawFromDeck(g, n));
+        pushLog(g, 'logDrawCard', { p: cur.name, card: card.id, n });
+        SFX.play('card');
+        return { ok: true };
+      }
+
+      if (spec.target === 'weapon') {
+        cur.hand.splice(cIdx, 1);
+        if (cur.weapon) g.discard.push(cur.weapon);
+        cur.weapon = card;
+        pushLog(g, 'logEquip', { p: cur.name, card: card.id });
+        checkSuzy(g, cur);
+        SFX.play('card');
+        return { ok: true };
+      }
+
+      if (spec.target === 'equip') {
+        if (cur.equip.some(c => c.id === card.id)) {
+          return { ok: false, err: t('errDupEquip') };
+        }
+        cur.hand.splice(cIdx, 1);
+        cur.equip.push(card);
+        pushLog(g, 'logEquip', { p: cur.name, card: card.id });
+        checkSuzy(g, cur);
+        SFX.play('card');
+        return { ok: true };
+      }
+
+      if (card.id === 'panic' || card.id === 'catbalou') {
+        const target = g.players.find(p => p.id === targetId && p.alive);
+        if (!target) return { ok: false, err: t('errNoTarget') };
+        if (card.id === 'panic' && getDistance(g, cur.id, target.id) > 1) {
+          return { ok: false, err: t('errNoTarget') };
+        }
+        const poolCount = target.hand.length + target.equip.length + (target.weapon ? 1 : 0);
+        if (poolCount === 0) return { ok: false, err: t('errNoTarget') };
+
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+
+        let taken = null;
+        if (target.hand.length > 0) {
+          const ri = Math.floor(Math.random() * target.hand.length);
+          taken = target.hand.splice(ri, 1)[0];
+        } else if (target.equip.length > 0) {
+          taken = target.equip.pop();
+        } else if (target.weapon) {
+          taken = target.weapon;
+          target.weapon = null;
+        }
+        if (card.id === 'panic' && taken) {
+          cur.hand.push(taken);
+          pushLog(g, 'logSteal', { a: cur.name, b: target.name });
+        } else if (taken) {
+          g.discard.push(taken);
+          pushLog(g, 'logDiscardOpp', { a: cur.name, b: target.name });
+        }
+        checkSuzy(g, target);
+        checkSuzy(g, cur);
+        SFX.play('card');
+        return { ok: true };
+      }
+
+      if (card.id === 'duel') {
+        const target = g.players.find(p => p.id === targetId && p.alive);
+        if (!target) return { ok: false, err: t('errNoTarget') };
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        pushLog(g, 'logDuelStart', { a: cur.name, b: target.name });
+        checkSuzy(g, cur);
+        SFX.play('bang');
+        g.pending = { type: 'duel', sourceId: cur.id, targetId: target.id, queue: [] };
+        return { ok: true };
+      }
+
+      if (card.id === 'indians' || card.id === 'gatling') {
+        cur.hand.splice(cIdx, 1);
+        g.discard.push(card);
+        pushLog(g, 'logAoeStart', { p: cur.name, card: card.id });
+        checkSuzy(g, cur);
+        SFX.play('bang');
+        // Queue all other living players in turn order
+        const queue = [];
+        for (let step = 1; step < g.players.length; step++) {
+          const p = g.players[(g.turnIdx + step) % g.players.length];
+          if (p.alive) queue.push(p.id);
+        }
+        if (queue.length > 0) {
+          const first = queue.shift();
+          g.pending = { type: card.id, sourceId: cur.id, targetId: first, barrelTried: false, queue };
+        }
+        return { ok: true };
+      }
+
+      return { ok: false };
+    }
+
+    function handleReaction(g, playerId, action) {
+      const pend = g.pending;
+      if (!pend || pend.targetId !== playerId) return;
+      const target = g.players.find(p => p.id === playerId);
+      const source = g.players.find(p => p.id === pend.sourceId);
+
+      if (pend.type === 'dying') {
+        if (action === 'beer') {
+          const idx = target.hand.findIndex(c => c.id === 'beer');
+          if (idx !== -1) {
+            g.discard.push(target.hand.splice(idx, 1)[0]);
+            target.hp = 1;
+            pushLog(g, 'logBeerSave', { p: target.name });
+            checkSuzy(g, target);
+            SFX.play('heal');
+            if (pend.resumeQueue && pend.resumeQueue.length > 0) {
+              g.pending = { type: pend.resumeType, sourceId: pend.resumeSource, targetId: null, queue: pend.resumeQueue };
+              continueQueueOrClear(g);
+            } else {
+              g.pending = null;
+            }
+            return;
+          }
+        }
+        const rq = pend.resumeQueue || [];
+        const rt = pend.resumeType;
+        const rs = pend.resumeSource;
+        g.pending = null;
+        finalizeElimination(g, target, pend.sourceId);
+        if (!g.winner && rq.length > 0) {
+          g.pending = { type: rt, sourceId: rs, targetId: null, queue: rq };
+          continueQueueOrClear(g);
+        }
+        return;
+      }
+
+      if (pend.type === 'bang' || pend.type === 'gatling') {
+        if (action === 'barrel' && !pend.barrelTried) {
+          pend.barrelTried = true;
+          const flip = flipTopCard(g);
+          if (flip.suit === '♥') {
+            pushLog(g, 'logBarrelOk', { p: target.name, suit: flip.suit });
+            SFX.play('miss');
+            continueQueueOrClear(g);
+          } else {
+            pushLog(g, 'logBarrelFail', { p: target.name, suit: flip.suit });
+          }
+          return;
+        }
+        if (action === 'missed' || action === 'bang_as_missed') {
+          const needId = action === 'missed' ? 'missed' : 'bang';
+          const idx = target.hand.findIndex(c => c.id === needId);
+          if (idx !== -1) {
+            g.discard.push(target.hand.splice(idx, 1)[0]);
+            checkSuzy(g, target);
+            SFX.play('miss');
+            if (pend.type === 'bang') {
+              pushLog(g, 'logBangMiss', { a: source.name, b: target.name });
+            } else {
+              pushLog(g, 'logAoeBlock', { p: target.name, card: 'gatling' });
+            }
+            continueQueueOrClear(g);
+            return;
+          }
+        }
+        // Take damage
+        if (pend.type === 'bang') {
+          pushLog(g, 'logBangHit', { a: source.name, b: target.name });
+        } else {
+          pushLog(g, 'logAoeHit', { p: target.name, card: 'gatling' });
+        }
+        applyDamage(g, target, pend.sourceId, () => continueQueueOrClear(g));
+        return;
+      }
+
+      if (pend.type === 'indians') {
+        if (action === 'bang') {
+          const idx = target.hand.findIndex(c => c.id === 'bang' || (target.charId === 'janet' && c.id === 'missed'));
+          if (idx !== -1) {
+            g.discard.push(target.hand.splice(idx, 1)[0]);
+            checkSuzy(g, target);
+            SFX.play('miss');
+            pushLog(g, 'logAoeBlock', { p: target.name, card: 'indians' });
+            continueQueueOrClear(g);
+            return;
+          }
+        }
+        pushLog(g, 'logAoeHit', { p: target.name, card: 'indians' });
+        applyDamage(g, target, pend.sourceId, () => continueQueueOrClear(g));
+        return;
+      }
+
+      if (pend.type === 'duel') {
+        if (action === 'bang') {
+          const idx = target.hand.findIndex(c => c.id === 'bang' || (target.charId === 'janet' && c.id === 'missed'));
+          if (idx !== -1) {
+            g.discard.push(target.hand.splice(idx, 1)[0]);
+            checkSuzy(g, target);
+            SFX.play('bang');
+            // Swap challenger and defender!
+            g.pending = { type: 'duel', sourceId: target.id, targetId: source.id, queue: [] };
+            return;
+          }
+        }
+        pushLog(g, 'logDuelLose', { p: target.name });
+        g.pending = null;
+        applyDamage(g, target, pend.sourceId);
+      }
+    }
+
+    function handleDiscardCard(g, playerId, cardUid) {
+      if (g.winner || g.pending) return;
+      const cur = g.players[g.turnIdx];
+      if (!cur || cur.id !== playerId) return;
+      const idx = cur.hand.findIndex(c => c.uid === cardUid);
+      if (idx === -1) return;
+      g.discard.push(cur.hand.splice(idx, 1)[0]);
+      SFX.play('card');
+      if (cur.hand.length <= cur.hp) {
+        app.discardMode = false;
+        advanceTurn(g);
+      }
+    }
+
+    function handleEndTurn(g, playerId) {
+      if (g.winner || g.pending) return;
+      const cur = g.players[g.turnIdx];
+      if (!cur || cur.id !== playerId) return;
+      if (cur.hand.length > cur.hp) {
+        return { needDiscard: cur.hand.length - cur.hp };
+      }
+      advanceTurn(g);
+      return { ok: true };
+    }
+
+    // ==================== SIMPLE SMART AI BOT ====================
+    function scheduleBotIfNeeded() {
+      clearTimeout(app.botTimer);
+      if (app.mode === 'client' || !app.game || app.game.winner) return;
+      const g = app.game;
+
+      if (g.pending) {
+        const target = g.players.find(p => p.id === g.pending.targetId);
+        if (target && target.isBot) {
+          app.botTimer = setTimeout(() => {
+            runBotReaction(g, target);
+            syncAndRender();
+          }, 950);
+        }
+        return;
+      }
+
+      const cur = g.players[g.turnIdx];
+      if (cur && cur.alive && cur.isBot) {
+        app.botTimer = setTimeout(() => {
+          runBotTurnStep(g, cur);
+          syncAndRender();
+        }, 1050);
+      }
+    }
+
+    function runBotReaction(g, bot) {
+      const pend = g.pending;
+      if (!pend) return;
+      if (pend.type === 'dying') {
+        handleReaction(g, bot.id, 'beer');
+        return;
+      }
+      if (pend.type === 'bang' || pend.type === 'gatling') {
+        const hasBarrel = bot.charId === 'jourdonnais' || bot.equip.some(c => c.id === 'barrel');
+        if (hasBarrel && !pend.barrelTried) {
+          handleReaction(g, bot.id, 'barrel');
+          return;
+        }
+        if (bot.hand.some(c => c.id === 'missed')) {
+          handleReaction(g, bot.id, 'missed');
+          return;
+        }
+        if (bot.charId === 'janet' && bot.hand.some(c => c.id === 'bang')) {
+          handleReaction(g, bot.id, 'bang_as_missed');
+          return;
+        }
+        handleReaction(g, bot.id, 'take');
+        return;
+      }
+      if (pend.type === 'indians' || pend.type === 'duel') {
+        const hasBang = bot.hand.some(c => c.id === 'bang' || (bot.charId === 'janet' && c.id === 'missed'));
+        handleReaction(g, bot.id, hasBang ? 'bang' : 'take');
+      }
+    }
+
+    function pickBotTarget(g, bot, maxDist) {
+      const others = livingPlayers(g).filter(p => p.id !== bot.id && getDistance(g, bot.id, p.id) <= maxDist);
+      if (!others.length) return null;
+      const sheriff = others.find(p => p.role === 'sheriff');
+      if (bot.role === 'outlaw' && sheriff) return sheriff;
+      if (bot.role === 'deputy') {
+        const nonSheriff = others.filter(p => p.role !== 'sheriff');
+        if (nonSheriff.length) return nonSheriff[Math.floor(Math.random() * nonSheriff.length)];
+        return null;
+      }
+      if (bot.role === 'renegade' && livingPlayers(g).length > 2) {
+        const nonSheriff = others.filter(p => p.role !== 'sheriff');
+        if (nonSheriff.length) return nonSheriff[Math.floor(Math.random() * nonSheriff.length)];
+      }
+      return others[Math.floor(Math.random() * others.length)];
+    }
+
+    function runBotTurnStep(g, bot) {
+      // 1. Heal if wounded
+      if (bot.hp < bot.maxHp && livingPlayers(g).length > 2) {
+        const beer = bot.hand.find(c => c.id === 'beer');
+        if (beer) { handlePlayCard(g, bot.id, beer.uid); return; }
+      }
+      // 2. Draw cards
+      const drawCard = bot.hand.find(c => c.id === 'wellsfargo' || c.id === 'stagecoach');
+      if (drawCard) { handlePlayCard(g, bot.id, drawCard.uid); return; }
+      // 3. Equip useful gear
+      const equipCard = bot.hand.find(c => {
+        const s = CARD_TYPES[c.id];
+        if (s.target === 'equip') return !bot.equip.some(e => e.id === c.id);
+        if (s.target === 'weapon') return !bot.weapon || (s.range || 1) > getWeaponRange(bot);
+        return false;
+      });
+      if (equipCard) { handlePlayCard(g, bot.id, equipCard.uid); return; }
+      // 4. Panic / Cat Balou
+      const steal = bot.hand.find(c => c.id === 'panic' || c.id === 'catbalou');
+      if (steal) {
+        const maxD = steal.id === 'panic' ? 1 : 99;
+        const tgt = pickBotTarget(g, bot, maxD);
+        if (tgt && (tgt.hand.length + tgt.equip.length + (tgt.weapon ? 1 : 0)) > 0) {
+          handlePlayCard(g, bot.id, steal.uid, tgt.id);
+          return;
+        }
+      }
+      // 5. Bang!
+      if (g.bangsUsed < 1 || canPlayUnlimitedBang(bot)) {
+        const bang = bot.hand.find(c => c.id === 'bang');
+        if (bang) {
+          const tgt = pickBotTarget(g, bot, getWeaponRange(bot));
+          if (tgt) {
+            handlePlayCard(g, bot.id, bang.uid, tgt.id);
+            return;
+          }
+        }
+      }
+      // 6. AOE if safe
+      const aoe = bot.hand.find(c => c.id === 'indians' || c.id === 'gatling');
+      if (aoe && bot.role !== 'deputy') {
+        handlePlayCard(g, bot.id, aoe.uid);
+        return;
+      }
+      // 7. End turn (discard excess)
+      while (bot.hand.length > bot.hp) {
+        const dropIdx = bot.hand.findIndex(c => c.id !== 'missed' && c.id !== 'beer');
+        const idx = dropIdx !== -1 ? dropIdx : 0;
+        g.discard.push(bot.hand.splice(idx, 1)[0]);
+      }
+      advanceTurn(g);
+    }
+
+    // ==================== PEERJS ONLINE MULTIPLAYER ====================
+    const ROOM_PREFIX = 'western-showdown-v1-';
+
+    function makeRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function sanitizeStateForPlayer(g, viewerId) {
+      return {
+        deckCount: g.deck.length,
+        turnIdx: g.turnIdx,
+        bangsUsed: g.bangsUsed,
+        pending: g.pending,
+        winner: g.winner,
+        logs: g.logs,
+        players: g.players.map(p => ({
+          id: p.id,
+          name: p.name,
+          isBot: p.isBot,
+          charId: p.charId,
+          hp: p.hp,
+          maxHp: p.maxHp,
+          alive: p.alive,
+          equip: p.equip,
+          weapon: p.weapon,
+          handCount: p.hand.length,
+          // Hide other players' hands & secret roles unless revealed
+          hand: p.id === viewerId ? p.hand : [],
+          role: (p.id === viewerId || p.role === 'sheriff' || !p.alive || g.winner) ? p.role : 'unknown'
+        }))
+      };
+    }
+
+    function broadcastLobby() {
+      if (app.mode !== 'host') return;
+      Object.values(app.clientConns).forEach(conn => {
+        try {
+          if (conn.open) conn.send({ type: 'LOBBY', players: app.lobbyPlayers, roomCode: app.roomCode });
+        } catch (e) {}
+      });
+    }
+
+    function broadcastGame() {
+      if (app.mode !== 'host' || !app.game) return;
+      Object.entries(app.clientConns).forEach(([pid, conn]) => {
+        try {
+          if (conn.open) {
+            conn.send({ type: 'STATE', state: sanitizeStateForPlayer(app.game, pid) });
+          }
+        } catch (e) {}
+      });
+    }
+
+    // 輪到的玩家已經出局而沒有待處理的反應時，交給下一位。
+    function skipEliminatedTurn(g) {
+      if (g && !g.winner && !g.pending && !g.players[g.turnIdx].alive) advanceTurn(g);
+    }
+
+    function syncAndRender() {
+      skipEliminatedTurn(app.game);
+      if (app.mode === 'host') broadcastGame();
+      render();
+      scheduleBotIfNeeded();
+    }
+
+    function startHostRoom() {
+      const name = getPlayerName();
+      if (typeof Peer === 'undefined') {
+        showToast(t('connFailed'));
+        return;
+      }
+      cleanupPeer();
+      app.mode = 'host';
+      app.roomCode = makeRoomCode();
+      app.myPlayerId = 'host';
+      app.lobbyPlayers = [{ id: 'host', name, isHost: true, isBot: false }];
+      app.statusMsg = t('connecting');
+      app.screen = 'lobby';
+      render();
+
+      try {
+        app.peer = new Peer(ROOM_PREFIX + app.roomCode);
+        app.peer.on('open', () => {
+          app.statusMsg = '';
+          render();
+        });
+        app.peer.on('connection', conn => {
+          conn.on('data', msg => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'JOIN') {
+              if (app.screen === 'game' || app.lobbyPlayers.length >= 7) {
+                conn.send({ type: 'ERROR', msg: 'Room full or already started' });
+                return;
+              }
+              const pid = 'p_' + Math.random().toString(36).slice(2, 7);
+              app.clientConns[pid] = conn;
+              conn._pid = pid;
+              app.lobbyPlayers.push({ id: pid, name: (msg.name || 'Player').slice(0, 14), isHost: false, isBot: false });
+              conn.send({ type: 'WELCOME', playerId: pid, roomCode: app.roomCode, players: app.lobbyPlayers });
+              broadcastLobby();
+              render();
+            } else if (msg.type === 'ACTION' && app.game) {
+              const pid = conn._pid;
+              if (msg.action === 'PLAY_CARD') {
+                const res = handlePlayCard(app.game, pid, msg.cardUid, msg.targetId);
+                if (!res.ok && res.err) conn.send({ type: 'TOAST', msg: res.err });
+              } else if (msg.action === 'REACT') {
+                handleReaction(app.game, pid, msg.choice);
+              } else if (msg.action === 'DISCARD') {
+                handleDiscardCard(app.game, pid, msg.cardUid);
+              } else if (msg.action === 'END_TURN') {
+                handleEndTurn(app.game, pid);
+              }
+              syncAndRender();
+            }
+          });
+          conn.on('close', () => {
+            if (conn._pid) {
+              delete app.clientConns[conn._pid];
+              if (app.screen === 'lobby') {
+                app.lobbyPlayers = app.lobbyPlayers.filter(p => p.id !== conn._pid);
+                broadcastLobby();
+                render();
+              } else if (app.game) {
+                const gone = app.game.players.find(p => p.id === conn._pid);
+                if (gone) { gone.isBot = true; syncAndRender(); }
+              }
+            }
+          });
+        });
+        app.peer.on('error', () => {
+          app.statusMsg = t('connFailed');
+          render();
+        });
+      } catch (e) {
+        app.statusMsg = t('connFailed');
+        render();
+      }
+    }
+
+    function joinOnlineRoom(codeInput) {
+      const code = (codeInput || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 4) {
+        showToast(t('joinPlaceholder'));
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        showToast(t('connFailed'));
+        return;
+      }
+      const name = getPlayerName();
+      cleanupPeer();
+      app.mode = 'client';
+      app.roomCode = code;
+      app.statusMsg = t('connecting');
+      app.screen = 'lobby';
+      app.lobbyPlayers = [];
+      render();
+
+      try {
+        app.peer = new Peer();
+        app.peer.on('open', () => {
+          const conn = app.peer.connect(ROOM_PREFIX + code, { reliable: true });
+          app.hostConn = conn;
+          conn.on('open', () => {
+            conn.send({ type: 'JOIN', name });
+          });
+          conn.on('data', msg => {
+            if (!msg || !msg.type) return;
+            if (msg.type === 'WELCOME') {
+              app.myPlayerId = msg.playerId;
+              app.lobbyPlayers = msg.players;
+              app.statusMsg = '';
+              render();
+            } else if (msg.type === 'LOBBY') {
+              app.lobbyPlayers = msg.players;
+              render();
+            } else if (msg.type === 'STATE') {
+              app.game = msg.state;
+              app.screen = 'game';
+              app.selectedCardUid = null;
+              if (app.game.pending && app.game.pending.targetId === app.myPlayerId) {
+                SFX.play('alert');
+              }
+              render();
+            } else if (msg.type === 'TOAST') {
+              showToast(msg.msg);
+            } else if (msg.type === 'ERROR') {
+              showToast(msg.msg);
+              cleanupPeer();
+              app.screen = 'home';
+              render();
+            }
+          });
+          conn.on('close', () => {
+            showToast(t('hostLeft'));
+            cleanupPeer();
+            app.screen = 'home';
+            render();
+          });
+          conn.on('error', () => {
+            app.statusMsg = t('connFailed');
+            render();
+          });
+        });
+        app.peer.on('error', () => {
+          app.statusMsg = t('connFailed');
+          render();
+        });
+      } catch (e) {
+        app.statusMsg = t('connFailed');
+        render();
+      }
+    }
+
+    function cleanupPeer() {
+      clearTimeout(app.botTimer);
+      try { if (app.hostConn) app.hostConn.close(); } catch (e) {}
+      Object.values(app.clientConns).forEach(c => { try { c.close(); } catch (e) {} });
+      try { if (app.peer) app.peer.destroy(); } catch (e) {}
+      app.peer = null;
+      app.hostConn = null;
+      app.clientConns = {};
+      app.statusMsg = '';
+    }
+
+    function getPlayerName() {
+      const n = (app.playerName || '').trim();
+      return n || (app.lang === 'tc' ? '玩家 1' : 'Player 1');
+    }
+
+    // ==================== USER ACTIONS ====================
+    function dispatchPlayCard(cardUid, targetId) {
+      if (app.mode === 'client') {
+        app.hostConn.send({ type: 'ACTION', action: 'PLAY_CARD', cardUid, targetId });
+        app.selectedCardUid = null;
+        render();
+        return;
+      }
+      const res = handlePlayCard(app.game, app.myPlayerId, cardUid, targetId);
+      if (!res.ok && res.err) {
+        showToast(res.err);
+      } else {
+        app.selectedCardUid = null;
+      }
+      syncAndRender();
+    }
+
+    function dispatchReaction(choice) {
+      if (app.mode === 'client') {
+        app.hostConn.send({ type: 'ACTION', action: 'REACT', choice });
+        return;
+      }
+      handleReaction(app.game, app.myPlayerId, choice);
+      syncAndRender();
+    }
+
+    function dispatchDiscard(cardUid) {
+      if (app.mode === 'client') {
+        app.hostConn.send({ type: 'ACTION', action: 'DISCARD', cardUid });
+        return;
+      }
+      handleDiscardCard(app.game, app.myPlayerId, cardUid);
+      syncAndRender();
+    }
+
+    function dispatchEndTurn() {
+      const g = app.game;
+      const me = g.players.find(p => p.id === app.myPlayerId);
+      if (me.hand.length > me.hp) {
+        app.discardMode = true;
+        app.selectedCardUid = null;
+        showToast(t('clickCardToDiscard', me.hand.length - me.hp));
+        render();
+        return;
+      }
+      if (app.mode === 'client') {
+        app.hostConn.send({ type: 'ACTION', action: 'END_TURN' });
+        return;
+      }
+      handleEndTurn(app.game, app.myPlayerId);
+      syncAndRender();
+    }
+
+    // ==================== RENDERING ====================
+    function render() {
+      document.title = t('appTitle');
+      document.getElementById('topTitle').textContent = '★ ' + t('appTitle');
+      document.getElementById('btnLang').textContent = t('langBtn');
+      document.getElementById('btnFont').textContent = app.fontXL ? t('fontXL') : t('fontNormal');
+      document.getElementById('btnSound').textContent = SFX.enabled ? '🔊' : '🔇';
+      document.getElementById('btnSound').classList.toggle('active', SFX.enabled);
+      document.body.classList.toggle('font-xl', app.fontXL);
+
+      const main = document.getElementById('mainView');
+      const dock = document.getElementById('bottomDock');
+
+      if (app.screen === 'home') {
+        dock.classList.add('hidden');
+        renderHome(main);
+        hideModalIfNotStatic();
+      } else if (app.screen === 'lobby') {
+        dock.classList.add('hidden');
+        renderLobby(main);
+        hideModalIfNotStatic();
+      } else if (app.screen === 'game') {
+        renderGame(main, dock);
+      }
+    }
+
+    function renderHome(main) {
+      const urlRoom = new URLSearchParams(window.location.search).get('room') || '';
+      main.innerHTML = `
+        <section class="panel hero-box">
+          <div class="hero-badge" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="#B45309" stroke="#78350F" stroke-width="1.5">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <h1>${t('appTitle')}</h1>
+          <p>${t('appSub')}</p>
+        </section>
+
+        <section class="panel">
+          <label class="field-label" for="inpName">${t('yourName')}</label>
+          <input type="text" id="inpName" class="text-input" maxlength="14" value="${escapeHtml(app.playerName)}" placeholder="${t('namePlaceholder')}">
+        </section>
+
+        <section class="panel">
+          <h3>${t('onlineTitle')}</h3>
+          <button type="button" class="btn btn-primary" id="btnCreateRoom">${t('createRoom')}</button>
+          <div class="divider"></div>
+          <label class="field-label" for="inpRoomCode">${t('joinRoomLabel')}</label>
+          <div class="btn-row">
+            <input type="text" id="inpRoomCode" class="text-input" maxlength="6" value="${escapeHtml(urlRoom)}" placeholder="${t('joinPlaceholder')}" style="text-transform:uppercase;">
+            <button type="button" class="btn btn-blue" id="btnJoinRoom">${t('joinRoom')}</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>${t('soloTitle')}</h3>
+          <p style="margin-bottom:12px;">${t('soloDesc')}</p>
+          <div class="count-row" id="soloCountRow">
+            ${[4, 5, 6, 7].map(n => `
+              <button type="button" class="count-pill ${app.soloCount === n ? 'selected' : ''}" data-count="${n}">
+                ${n}${t('playersUnit')}${n === 5 ? ' ★' : ''}
+              </button>
+            `).join('')}
+          </div>
+          <button type="button" class="btn btn-green" id="btnStartSolo">${t('startSolo')}（${app.soloCount}${t('playersUnit')}）</button>
+        </section>
+      `;
+
+      const inpName = document.getElementById('inpName');
+      inpName.addEventListener('input', e => {
+        app.playerName = e.target.value;
+        try { localStorage.setItem('ws_name', app.playerName); } catch (err) {}
+      });
+
+      document.getElementById('btnCreateRoom').addEventListener('click', () => {
+        SFX.play('card');
+        startHostRoom();
+      });
+
+      document.getElementById('btnJoinRoom').addEventListener('click', () => {
+        SFX.play('card');
+        joinOnlineRoom(document.getElementById('inpRoomCode').value);
+      });
+
+      document.querySelectorAll('#soloCountRow .count-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.soloCount = Number(btn.dataset.count);
+          SFX.play('card');
+          render();
+        });
+      });
+
+      document.getElementById('btnStartSolo').addEventListener('click', () => {
+        SFX.play('bang');
+        app.mode = 'solo';
+        app.myPlayerId = 'p0';
+        const botPool = I18N[app.lang].botNames;
+        const specs = [{ id: 'p0', name: getPlayerName(), isBot: false }];
+        for (let i = 1; i < app.soloCount; i++) {
+          specs.push({ id: 'bot' + i, name: botPool[(i - 1) % botPool.length], isBot: true });
+        }
+        startNewMatch(specs);
+      });
+    }
+
+    function renderLobby(main) {
+      const inviteUrl = window.location.origin + window.location.pathname + '?room=' + app.roomCode;
+      const isHost = app.mode === 'host';
+      const canStart = app.lobbyPlayers.length >= 4;
+
+      main.innerHTML = `
+        <section class="panel">
+          <h2>${t('lobbyTitle')}</h2>
+          <div class="room-code-box">
+            <div style="font-size:var(--fs-xs);color:#D6D3D1;">${t('roomCodeLabel')}</div>
+            <div class="room-code-val">${app.roomCode}</div>
+          </div>
+          ${app.statusMsg ? `<div class="info-note" style="margin-bottom:12px;">${escapeHtml(app.statusMsg)}</div>` : ''}
+          <div class="btn-row" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-primary" id="btnCopyLink">${t('copyLink')}</button>
+            <button type="button" class="btn btn-outline" id="btnCopyCode">${t('copyCode')}</button>
+          </div>
+          <div>
+            ${app.lobbyPlayers.map((p, idx) => `
+              <div class="lobby-player">
+                <span>${idx + 1}. ${escapeHtml(p.name)}</span>
+                <span class="dist-badge">${p.isHost ? t('hostTag') : (p.id === app.myPlayerId ? t('youTag') : '')}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="divider"></div>
+          ${isHost ? `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${!canStart ? `<p style="font-size:var(--fs-sm);">${t('needPlayers')}</p>` : ''}
+              <button type="button" class="btn btn-green" id="btnHostStart" ${canStart ? '' : 'disabled'}>${t('startOnline')}（${app.lobbyPlayers.length}${t('playersUnit')}）</button>
+              ${app.lobbyPlayers.length < 5 ? `<button type="button" class="btn btn-primary" id="btnHostFillStart">${t('fillBots')}</button>` : ''}
+            </div>
+          ` : `<div class="info-note">${t('waitingHost')}</div>`}
+          <div style="margin-top:12px;">
+            <button type="button" class="btn btn-outline" id="btnLeaveLobby">${t('leaveRoom')}</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btnCopyLink').addEventListener('click', () => copyText(inviteUrl));
+      document.getElementById('btnCopyCode').addEventListener('click', () => copyText(app.roomCode));
+      document.getElementById('btnLeaveLobby').addEventListener('click', () => {
+        cleanupPeer();
+        app.screen = 'home';
+        render();
+      });
+
+      if (isHost) {
+        const startBtn = document.getElementById('btnHostStart');
+        if (startBtn) {
+          startBtn.addEventListener('click', () => {
+            if (app.lobbyPlayers.length >= 4) startNewMatch(app.lobbyPlayers);
+          });
+        }
+        const fillBtn = document.getElementById('btnHostFillStart');
+        if (fillBtn) {
+          fillBtn.addEventListener('click', () => {
+            const specs = app.lobbyPlayers.slice();
+            const botPool = I18N[app.lang].botNames;
+            let bIdx = 0;
+            while (specs.length < 5) {
+              specs.push({ id: 'bot_' + bIdx, name: botPool[bIdx % botPool.length], isBot: true });
+              bIdx++;
+            }
+            startNewMatch(specs);
+          });
+        }
+      }
+    }
+
+    function renderGame(main, dock) {
+      const g = app.game;
+      const me = g.players.find(p => p.id === app.myPlayerId);
+      const curPlayer = g.players[g.turnIdx];
+      const isMyTurn = !g.winner && !g.pending && curPlayer && curPlayer.id === app.myPlayerId && me.alive;
+      const deckCount = typeof g.deckCount === 'number' ? g.deckCount : g.deck.length;
+
+      // Determine selected card targeting mode
+      const selCard = app.selectedCardUid ? me.hand.find(c => c.uid === app.selectedCardUid) : null;
+      const selSpec = selCard ? CARD_TYPES[selCard.id] : null;
+      const needTarget = isMyTurn && selSpec && (selSpec.target === 'range' || selSpec.target === 'dist1' || selSpec.target === 'any' || (selCard.id === 'missed' && me.charId === 'janet'));
+
+      function isValidTarget(opp) {
+        if (!needTarget || !opp.alive || opp.id === me.id) return false;
+        const d = getDistance(g, me.id, opp.id);
+        if (selCard.id === 'bang' || (selCard.id === 'missed' && me.charId === 'janet')) {
+          return d <= getWeaponRange(me);
+        }
+        if (selCard.id === 'panic') {
+          const cards = (opp.handCount !== undefined ? opp.handCount : opp.hand.length) + opp.equip.length + (opp.weapon ? 1 : 0);
+          return d <= 1 && cards > 0;
+        }
+        if (selCard.id === 'catbalou') {
+          const cards = (opp.handCount !== undefined ? opp.handCount : opp.hand.length) + opp.equip.length + (opp.weapon ? 1 : 0);
+          return cards > 0;
+        }
+        if (selCard.id === 'duel') return true;
+        return false;
+      }
+
+      const opponents = g.players.filter(p => p.id !== me.id);
+      if (!isMyTurn) app.discardMode = false;
+      const bannerClass = app.discardMode ? 'discard-turn' : (isMyTurn ? 'my-turn' : 'other-turn');
+      const bannerText = app.discardMode ? t('discardTurn') : (isMyTurn ? t('yourTurn') : t('otherTurn', curPlayer ? curPlayer.name : ''));
+
+      const bullets = (hp, max) => '●'.repeat(Math.max(0, hp)) + '○'.repeat(Math.max(0, max - hp));
+
+      main.innerHTML = `
+        <div class="turn-banner ${bannerClass}">
+          <span>${escapeHtml(bannerText)}</span>
+          <span class="dist-badge">${t('deckLeft', deckCount)}</span>
+        </div>
+
+        ${!me.alive ? `<div class="info-note">${t('deadBanner')}</div>` : ''}
+
+        ${needTarget ? `
+          <div class="info-note" style="background:#FEE2E2;border-color:#DC2626;color:#7F1D1D;">
+            ${t('selectTargetPrompt', cardLabel(selCard.id))}
+          </div>
+        ` : ''}
+
+        <!-- Opponents List -->
+        <section class="opponents-list">
+          ${opponents.map(opp => {
+            const d = (me.alive && opp.alive) ? getDistance(g, me.id, opp.id) : null;
+            const inRange = d !== null && d <= getWeaponRange(me);
+            const targetable = isValidTarget(opp);
+            const isActive = curPlayer && curPlayer.id === opp.id && opp.alive;
+            const oppHandCount = typeof opp.handCount === 'number' ? opp.handCount : opp.hand.length;
+            const showRole = opp.role === 'sheriff' || !opp.alive || g.winner;
+            return `
+              <div class="opp-card ${isActive ? 'active-turn' : ''} ${opp.alive ? '' : 'dead'} ${targetable ? 'targetable' : ''}" data-opp-id="${opp.id}">
+                <div class="opp-head">
+                  <div class="opp-name">
+                    ${opp.role === 'sheriff' ? '★ ' : ''}${escapeHtml(opp.name)}
+                    <span class="role-pill ${showRole ? 'role-' + opp.role : 'role-hidden'}" style="padding:3px 9px;font-size:13px;cursor:default;">
+                      ${showRole ? roleLabel(opp.role) : t('role_unknown')}
+                    </span>
+                  </div>
+                  ${d !== null ? `<span class="dist-badge ${inRange ? 'in-range' : ''}">${t('distLabel', d)}${inRange ? ' · ' + t('inRange') : ''}</span>` : ''}
+                </div>
+                <div class="opp-meta">
+                  <span class="hp-row">${bullets(opp.hp, opp.maxHp)} <span style="color:var(--ink);font-size:var(--fs-sm);">${opp.hp}/${opp.maxHp}</span></span>
+                  <span>${charName(opp.charId)} · ${t('handCount', oppHandCount)}</span>
+                </div>
+                ${(opp.weapon || opp.equip.length > 0) ? `
+                  <div class="equip-row">
+                    ${opp.weapon ? `<span class="equip-chip weapon">🔫 ${cardLabel(opp.weapon.id)}</span>` : ''}
+                    ${opp.equip.map(eq => `<span class="equip-chip">🛡 ${cardLabel(eq.id)}</span>`).join('')}
+                  </div>
+                ` : ''}
+                ${targetable ? `<div class="target-cta">${t('tapToTarget')}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
+
+        <!-- Latest Log Strip -->
+        <section class="log-strip">
+          <div class="log-strip-head">
+            <span>📜 ${t('latestLog')}</span>
+            <button type="button" class="icon-btn" id="btnFullLog" style="min-height:32px;padding:4px 10px;font-size:13px;">${t('viewAllLog')}</button>
+          </div>
+          ${g.logs.slice(0, 2).map(l => `<div class="log-line">• ${escapeHtml(formatLog(l))}</div>`).join('')}
+        </section>
+
+        <!-- My Status Card -->
+        <section class="me-card">
+          <div class="me-top">
+            <div>
+              <button type="button" class="role-pill ${app.roleHidden ? 'role-hidden' : 'role-' + me.role}" id="btnToggleRole">
+                ${app.roleHidden ? t('roleHiddenText') : (me.role === 'sheriff' ? '★ ' : '') + roleLabel(me.role)}
+              </button>
+              <div style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px;">
+                ${app.roleHidden ? t('tapShowRole') : t('goal_' + me.role)}
+              </div>
+            </div>
+            <div class="hp-row">${bullets(me.hp, me.maxHp)} <span style="color:var(--ink);font-size:var(--fs-sm);">${me.hp}/${me.maxHp}</span></div>
+          </div>
+          <div class="ability-text">
+            <strong>${charName(me.charId)}</strong>：${charDesc(me.charId)}
+          </div>
+          <div class="equip-row">
+            <span class="equip-chip weapon">🔫 ${me.weapon ? cardLabel(me.weapon.id) : t('colt45')}</span>
+            ${me.equip.map(eq => `<span class="equip-chip">🛡 ${cardLabel(eq.id)}</span>`).join('')}
+          </div>
+        </section>
+
+        <!-- My Hand -->
+        <section>
+          <div class="hand-section-head">
+            <h3>${t('yourHand')}（${me.hand.length}）</h3>
+            ${app.discardMode ? `<span style="color:var(--red);font-weight:800;font-size:var(--fs-sm);">${t('endTurnDiscard', Math.max(0, me.hand.length - me.hp))}</span>` : ''}
+          </div>
+          <div class="hand-grid">
+            ${me.hand.map(c => {
+              const spec = CARD_TYPES[c.id];
+              const playable = app.discardMode || (isMyTurn && (c.id !== 'missed' || me.charId === 'janet'));
+              const isSel = app.selectedCardUid === c.uid;
+              return `
+                <button type="button" class="game-card cat-${spec.cat} ${isSel ? 'selected' : ''}" data-card-uid="${c.uid}" ${playable ? '' : 'disabled'}>
+                  <div>
+                    <div class="card-name">${cardLabel(c.id)}</div>
+                    <div class="card-desc">${cardDesc(c.id)}</div>
+                  </div>
+                  <div class="card-tag">${c.suit} ${app.discardMode ? '· ✕' : ''}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+
+      // Bottom Dock Controls
+      dock.classList.remove('hidden');
+      if (needTarget) {
+        dock.innerHTML = `<button type="button" class="btn btn-outline" id="btnCancelTarget">${t('cancelTarget')}</button>`;
+        document.getElementById('btnCancelTarget').addEventListener('click', () => {
+          app.selectedCardUid = null;
+          render();
+        });
+      } else if (isMyTurn) {
+        const excess = Math.max(0, me.hand.length - me.hp);
+        if (app.discardMode) {
+          dock.innerHTML = `<div class="info-note" style="text-align:center;">${t('clickCardToDiscard', excess)}</div>`;
+        } else {
+          dock.innerHTML = `
+            <button type="button" class="btn ${excess > 0 ? 'btn-red' : 'btn-primary'}" id="btnEndTurn">
+              ${excess > 0 ? t('endTurnDiscard', excess) : t('endTurn')}
+            </button>
+          `;
+          document.getElementById('btnEndTurn').addEventListener('click', dispatchEndTurn);
+        }
+      } else {
+        dock.innerHTML = `<button type="button" class="btn btn-outline" id="btnBackHomeDock">${t('backHome')}</button>`;
+        document.getElementById('btnBackHomeDock').addEventListener('click', () => {
+          cleanupPeer();
+          app.game = null;
+          app.screen = 'home';
+          render();
+        });
+      }
+
+      // Wire events
+      document.getElementById('btnToggleRole').addEventListener('click', () => {
+        app.roleHidden = !app.roleHidden;
+        render();
+      });
+
+      document.getElementById('btnFullLog').addEventListener('click', () => {
+        openModal(t('fullLogTitle'), `
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:var(--fs-sm);">
+            ${g.logs.map(l => `<div>• ${escapeHtml(formatLog(l))}</div>`).join('')}
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-primary" id="btnCloseModal">${t('close')}</button>
+          </div>
+        `);
+        document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      });
+
+      document.querySelectorAll('.game-card[data-card-uid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const uid = btn.dataset.cardUid;
+          if (app.discardMode) {
+            dispatchDiscard(uid);
+            return;
+          }
+          const card = me.hand.find(c => c.uid === uid);
+          if (!card) return;
+          const spec = CARD_TYPES[card.id];
+          const needsTgt = spec.target === 'range' || spec.target === 'dist1' || spec.target === 'any' || (card.id === 'missed' && me.charId === 'janet');
+          if (needsTgt) {
+            app.selectedCardUid = (app.selectedCardUid === uid) ? null : uid;
+            SFX.play('card');
+            render();
+            if (app.selectedCardUid) window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            dispatchPlayCard(uid, null);
+          }
+        });
+      });
+
+      document.querySelectorAll('.opp-card.targetable').forEach(el => {
+        el.addEventListener('click', () => {
+          if (app.selectedCardUid) {
+            dispatchPlayCard(app.selectedCardUid, el.dataset.oppId);
+          }
+        });
+      });
+
+      // Check Game Over or Pending Reaction Modal for Me
+      if (g.winner) {
+        renderGameOverModal(g);
+      } else if (g.pending && g.pending.targetId === app.myPlayerId) {
+        renderReactionModal(g, me);
+      } else {
+        hideModalIfNotStatic();
+      }
+    }
+
+    function renderReactionModal(g, me) {
+      const pend = g.pending;
+      const src = g.players.find(p => p.id === pend.sourceId);
+      const srcName = src ? src.name : '';
+      let title = '';
+      let desc = '';
+      let buttonsHtml = '';
+
+      if (pend.type === 'dying') {
+        const beers = me.hand.filter(c => c.id === 'beer').length;
+        title = t('reactDyingTitle');
+        desc = t('reactDescDying');
+        buttonsHtml = `
+          ${beers > 0 ? `<button type="button" class="btn btn-green" data-react="beer">${t('btnDrinkBeer', beers)}</button>` : ''}
+          <button type="button" class="btn btn-red" data-react="die">${t('btnAcceptDeath')}</button>
+        `;
+      } else if (pend.type === 'bang' || pend.type === 'gatling') {
+        title = pend.type === 'bang' ? t('reactBangTitle') : t('reactGatlingTitle');
+        desc = t('reactDescBang', srcName);
+        const missedCount = me.hand.filter(c => c.id === 'missed').length;
+        const bangCount = me.hand.filter(c => c.id === 'bang').length;
+        const hasBarrel = me.charId === 'jourdonnais' || me.equip.some(c => c.id === 'barrel');
+        buttonsHtml = `
+          ${(hasBarrel && !pend.barrelTried) ? `<button type="button" class="btn btn-primary" data-react="barrel">${t('btnUseBarrel')}</button>` : ''}
+          ${missedCount > 0 ? `<button type="button" class="btn btn-blue" data-react="missed">${t('btnPlayMissed', missedCount)}</button>` : ''}
+          ${(me.charId === 'janet' && bangCount > 0) ? `<button type="button" class="btn btn-blue" data-react="bang_as_missed">${t('btnPlayBangAsMissed', bangCount)}</button>` : ''}
+          <button type="button" class="btn btn-red" data-react="take">${t('btnTakeDamage', me.hp)}</button>
+        `;
+      } else if (pend.type === 'indians' || pend.type === 'duel') {
+        title = pend.type === 'indians' ? t('reactIndiansTitle') : t('reactDuelTitle');
+        desc = pend.type === 'indians' ? t('reactDescIndians', srcName) : t('reactDescDuel', srcName);
+        const bangCount = me.hand.filter(c => c.id === 'bang' || (me.charId === 'janet' && c.id === 'missed')).length;
+        buttonsHtml = `
+          ${bangCount > 0 ? `<button type="button" class="btn btn-green" data-react="bang">${t('btnPlayBangCounter', bangCount)}</button>` : ''}
+          <button type="button" class="btn btn-red" data-react="take">${t('btnTakeDamage', me.hp)}</button>
+        `;
+      }
+
+      openModal(title, `
+        <p style="font-size:var(--fs-base);color:var(--ink);font-weight:600;">${escapeHtml(desc)}</p>
+        <div class="modal-actions">${buttonsHtml}</div>
+      `, { urgent: true, isGameModal: true });
+
+      document.querySelectorAll('#modalBox [data-react]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          dispatchReaction(btn.dataset.react);
+        });
+      });
+    }
+
+    function renderGameOverModal(g) {
+      const winText = t('win_' + g.winner);
+      openModal(t('gameOverTitle'), `
+        <div class="info-note" style="font-size:var(--fs-lg);text-align:center;margin-bottom:14px;">🏆 ${winText}</div>
+        <h3>${t('roleRevealTitle')}</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;">
+          ${g.players.map(p => `
+            <div class="lobby-player" style="margin:0;">
+              <span>${escapeHtml(p.name)} ${p.alive ? '' : '💀'}</span>
+              <span class="role-pill role-${p.role}" style="padding:3px 10px;font-size:14px;cursor:default;">${roleLabel(p.role)}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="modal-actions">
+          ${app.mode !== 'client' ? `<button type="button" class="btn btn-green" id="btnPlayAgain">${t('playAgain')}</button>` : ''}
+          <button type="button" class="btn btn-outline" id="btnGoHome">${t('backHome')}</button>
+        </div>
+      `, { isGameModal: true });
+
+      const againBtn = document.getElementById('btnPlayAgain');
+      if (againBtn) {
+        againBtn.addEventListener('click', () => {
+          const specs = g.players.map(p => ({ id: p.id, name: p.name, isBot: p.isBot }));
+          startNewMatch(specs);
+        });
+      }
+      document.getElementById('btnGoHome').addEventListener('click', () => {
+        closeModal();
+        cleanupPeer();
+        app.game = null;
+        app.screen = 'home';
+        render();
+      });
+    }
+
+    let modalIsStatic = false;
+    function openModal(title, bodyHtml, opts = {}) {
+      modalIsStatic = !opts.isGameModal;
+      const backdrop = document.getElementById('modalBackdrop');
+      const box = document.getElementById('modalBox');
+      box.classList.toggle('urgent', !!opts.urgent);
+      box.innerHTML = `<h2>${escapeHtml(title)}</h2>${bodyHtml}`;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modalIsStatic = false;
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function hideModalIfNotStatic() {
+      if (!modalIsStatic) {
+        document.getElementById('modalBackdrop').classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ==================== TOP BAR CONTROLS & INIT ====================
+    document.getElementById('btnLang').addEventListener('click', () => {
+      app.lang = app.lang === 'tc' ? 'en' : 'tc';
+      try { localStorage.setItem('ws_lang', app.lang); } catch (e) {}
+      SFX.play('card');
+      render();
+    });
+
+    document.getElementById('btnFont').addEventListener('click', () => {
+      app.fontXL = !app.fontXL;
+      try { localStorage.setItem('ws_fontxl', app.fontXL ? '1' : '0'); } catch (e) {}
+      SFX.play('card');
+      render();
+    });
+
+    document.getElementById('btnSound').addEventListener('click', () => {
+      SFX.enabled = !SFX.enabled;
+      if (SFX.enabled) SFX.play('card');
+      render();
+    });
+
+    document.getElementById('btnRules').addEventListener('click', () => {
+      openModal(t('rulesTitle'), `
+        <div style="font-size:var(--fs-sm);line-height:1.65;">${t('rulesHtml')}</div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="btnCloseRules">${t('close')}</button>
+        </div>
+      `);
+      document.getElementById('btnCloseRules').addEventListener('click', closeModal);
+    });
+
+    // 關閉分頁時通知對方，讓電腦盡快接手
+    window.addEventListener('pagehide', cleanupPeer);
+
+    window.addEventListener('load', () => {
+      try {
+        app.playerName = localStorage.getItem('ws_name') || '';
+        const savedLang = localStorage.getItem('ws_lang');
+        if (savedLang === 'en' || savedLang === 'tc') app.lang = savedLang;
+        if (localStorage.getItem('ws_fontxl') === '1') app.fontXL = true;
+      } catch (e) {}
+      render();
+    });
+  </script>
+</body>
+</html>
