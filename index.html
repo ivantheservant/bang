@@ -825,6 +825,11 @@
         role_outlaw: '歹徒 Outlaw',
         role_renegade: '叛徒 Renegade',
         role_unknown: '身份未知',
+        guideBtn: '📖 卡牌與角色說明',
+        guideRoles: '身份與目標',
+        guideChars: '角色能力',
+        guideCards: '卡牌功能',
+        guideInGame: '本局',
         goal_sheriff: '目標：消滅所有歹徒與叛徒',
         goal_deputy: '目標：保護警長，消滅所有歹徒與叛徒',
         goal_outlaw: '目標：擊倒警長即可獲勝',
@@ -967,6 +972,11 @@
         role_outlaw: 'Outlaw',
         role_renegade: 'Renegade',
         role_unknown: 'Hidden Role',
+        guideBtn: '📖 Card & Role Guide',
+        guideRoles: 'Identities & Goals',
+        guideChars: 'Character Abilities',
+        guideCards: 'Cards',
+        guideInGame: 'In play',
         goal_sheriff: 'Goal: Eliminate all Outlaws & the Renegade',
         goal_deputy: 'Goal: Protect the Sheriff and eliminate Outlaws & Renegade',
         goal_outlaw: 'Goal: Eliminate the Sheriff to win',
@@ -2275,6 +2285,37 @@
     }
 
     // ==================== RENDERING ====================
+    // 身份、角色能力和卡牌的完整說明；本局出場的角色排在前面並註明玩家。
+    function guideHtml(g) {
+      const item = (name, desc) => `<p><strong>${name}</strong><br>${desc}</p>`;
+      const owner = ch => g.players.find(p => p.charId === ch.id);
+      const chars = CHARACTERS.slice().sort((a, b) => Boolean(owner(b)) - Boolean(owner(a)));
+      return `
+        <h3>${t('guideChars')}</h3>
+        ${chars.map(ch => {
+          const p = owner(ch);
+          const tag = p ? `（${t('guideInGame')}：${escapeHtml(p.name)}）` : '';
+          return item(charName(ch.id) + tag, charDesc(ch.id));
+        }).join('')}
+        <div class="divider"></div>
+        <h3>${t('guideCards')}</h3>
+        ${Object.keys(CARD_TYPES).map(id => item(cardLabel(id), cardDesc(id))).join('')}
+        <div class="divider"></div>
+        <h3>${t('guideRoles')}</h3>
+        ${['sheriff', 'deputy', 'outlaw', 'renegade'].map(r => item(roleLabel(r), t('goal_' + r))).join('')}
+      `;
+    }
+
+    function openGuide(g) {
+      openModal(t('guideBtn'), `
+        <div style="font-size:var(--fs-sm);line-height:1.6;">${guideHtml(g)}</div>
+        <div class="modal-actions" style="position:sticky;bottom:0;background:#fff;padding-top:8px;">
+          <button type="button" class="btn btn-primary" id="btnCloseGuide">${t('close')}</button>
+        </div>
+      `);
+      document.getElementById('btnCloseGuide').addEventListener('click', closeModal);
+    }
+
     function render() {
       document.title = t('appTitle');
       document.getElementById('topTitle').textContent = '★ ' + t('appTitle');
@@ -2501,6 +2542,8 @@
           </div>
         ` : ''}
 
+        <button type="button" class="btn btn-outline" id="btnGuide">${t('guideBtn')}</button>
+
         <!-- Opponents List -->
         <section class="opponents-list">
           ${opponents.map(opp => {
@@ -2624,6 +2667,7 @@
       }
 
       // Wire events
+      document.getElementById('btnGuide').addEventListener('click', () => openGuide(g));
       document.getElementById('btnToggleRole').addEventListener('click', () => {
         app.roleHidden = !app.roleHidden;
         render();
@@ -2722,6 +2766,10 @@
       openModal(title, `
         <p style="font-size:var(--fs-base);color:var(--ink);font-weight:600;">${escapeHtml(desc)}</p>
         <div class="modal-actions">${buttonsHtml}</div>
+        <details style="margin-top:14px;font-size:var(--fs-sm);line-height:1.6;">
+          <summary style="cursor:pointer;font-weight:800;padding:8px 0;">${t('guideBtn')}</summary>
+          ${guideHtml(g)}
+        </details>
       `, { urgent: true, isGameModal: true });
 
       document.querySelectorAll('#modalBox [data-react]').forEach(btn => {
